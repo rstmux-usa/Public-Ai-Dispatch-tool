@@ -22,6 +22,7 @@
   --ontime: #16703f; --ontime-tint: #e3f1e7;
   --delayed: #9a5800; --delayed-tint: #fcf0dd;
   --needs: #b42d2d; --needs-tint: #fbe8e8;
+  --broke: #6236c9; --broke-tint: #efe9fc; /* the plan broke and the assistant has a fix. Red is for a flight that isn't coming */
   --inair: #1a68a6; --inair-tint: #dceaf7; --link-on-dark: #a9cdf0; --delayed-on-dark: #f3c67a; --needs-on-dark: #f6a9a9;
   --pill: rgba(43, 42, 90, 0.07);
   --scrim: rgba(27, 26, 48, 0.32);
@@ -87,7 +88,8 @@ kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; 
 button.count { transition: background-color 0.33s ease; }
 button.count:hover { background: var(--pill); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--needs); flex: none; }
-.dot.off { background: var(--line-strong); }
+.count .dot { background: #b79bff; } /* decisions are the assistant's, so its purple, light enough for the dark header */
+.dot.off, .count .dot.off { background: var(--line-strong); }
 .nav { position: relative; display: flex; align-items: center; gap: 2px; }
 .nav-pill { position: absolute; top: 50%; left: 0; height: 32px; margin-top: -16px; border-radius: 4px; background: var(--pill); opacity: 0; pointer-events: none; transition: transform 0.45s var(--ease-panel), width 0.45s var(--ease-panel), opacity 0.2s ease; }
 .nav-pill.noanim { transition: none; }
@@ -280,14 +282,14 @@ button.count:hover { background: var(--pill); }
 .row.tint-done { background: #f1f3f6; }
 .pickup { font: 600 17px/20px var(--f-num); }
 .fam { flex: none; margin-left: 6px; color: var(--text-3); font-size: 13px; white-space: nowrap; }
-/* Family codes (3A, 3B, 3C): neutral when fine, amber on a late flight, solid red for the family that breaks the van. */
+/* Family codes (3A, 3B, 3C): neutral when fine, amber on a late flight, solid purple for the family that breaks the van. */
 .fcodes { display: flex; gap: 3px; min-width: 0; overflow: hidden; }
 .fg { font-style: normal; }
 .fcodes.short .fc.same .fg { display: none; } /* a crowded row: "10A B C D E" */
 .fc-more { cursor: help; }
 .fc { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 26px; height: 20px; padding: 0 4px; border-radius: 5px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font: 600 13px/20px var(--f-num); }
 .fc.late { background: var(--delayed-tint); box-shadow: inset 0 0 0 1px rgba(154, 88, 0, 0.28); color: var(--delayed); }
-.fc.breaks { background: var(--needs); box-shadow: none; color: #fff; }
+.fc.breaks { background: var(--broke); box-shadow: none; color: #fff; }
 .party { font-weight: 500; }
 /* Why a row matched the search, on a line under it: it reads as part of the row and opens it too. */
 .row:has(+ .hitline) { border-bottom-color: transparent; }
@@ -300,9 +302,9 @@ button.count:hover { background: var(--pill); }
 .hitline mark { background: none; color: var(--text); font-weight: 600; }
 .mg { color: var(--text-3); display: flex; }
 .late { flex: none; font-weight: 500; font-size: 13px; line-height: 18px; color: var(--delayed); }
-/* On-time promise on a private ride: amber while there's time, red once the ride is free. */
+/* On-time promise on a private ride: amber while there's time, purple once the ride is free. */
 .promise { flex: none; margin-left: 6px; height: 20px; padding: 0 6px; border-radius: 5px; background: var(--delayed-tint); color: var(--delayed); font-weight: 600; font-size: 12px; line-height: 20px; white-space: nowrap; }
-.promise.bad { background: var(--needs-tint); color: var(--needs); }
+.promise.bad { background: var(--broke-tint); color: var(--broke); }
 .c-pax { gap: 4px; color: var(--text-2); }
 .c-pax .ic { color: var(--text-3); }
 .c-pax .gap { width: 4px; }
@@ -315,18 +317,20 @@ button.count:hover { background: var(--pill); }
 .fs.ontime, .fs.inair { color: var(--text-3); }
 .fs.ontime .ic, .fs.inair .ic { color: var(--ontime); }
 .fs.delayed { color: var(--delayed); font-weight: 500; }
-.fs.breaks, .fs.cancelled { color: var(--needs); font-weight: 600; }
+.fs.breaks { color: var(--delayed); font-weight: 500; }
+.fs.cancelled, .fs.diverted { color: var(--needs); font-weight: 600; }
+.fs.diverted .ic { stroke: currentColor; }
 .fs.none, .fs.sched { color: var(--text-3); }
 .land { display: inline-flex; align-items: center; height: 22px; padding: 0 5px; border-radius: 3px; font: 600 16px/20px var(--f-num); font-variant-numeric: tabular-nums; }
 .land.ontime { padding: 0; color: var(--text); }
 .land.delayed { background: var(--delayed-tint); color: var(--delayed); }
-.land.breaks, .land.cancelled { background: var(--needs); color: var(--flap-text); }
-.land.cancelled { text-decoration: line-through; }
+.land.breaks { background: var(--delayed-tint); color: var(--delayed); }
+.land.cancelled { background: var(--needs); color: var(--flap-text); text-decoration: line-through; }
 .land.plain { padding: 0; font-weight: 500; color: var(--text-2); }
 .bracket-cell { position: relative; overflow: visible; padding: 0; }
 .bracket { position: absolute; inset: 0; }
 .bracket i { position: absolute; background: var(--text-3); }
-.bracket.broken i { background: var(--needs); }
+.bracket.broken i { background: var(--broke); }
 .bracket .v { left: 4px; width: 2px; }
 .bracket.top .v { top: calc(50% - 1px); bottom: -1px; }
 .bracket.bottom .v { top: -1px; height: calc(50% + 1px); }
@@ -335,7 +339,7 @@ button.count:hover { background: var(--pill); }
 .note { height: var(--note-h); border-bottom: 1px solid var(--line); background: var(--panel); font-size: 13px; line-height: 18px; }
 .note-t { grid-column: 4 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .note-t .ready { color: var(--text-2); }
-.note-t .wait { color: var(--needs); font-weight: 500; }
+.note-t .wait { color: var(--broke); font-weight: 500; }
 .empty { padding: 48px 16px; display: grid; justify-items: center; gap: 8px; color: var(--text-3); text-align: center; }
 .empty b { color: var(--text); font-weight: 600; font-size: 16px; }
 .empty-acts { display: flex; gap: 8px; margin-top: 4px; }
@@ -352,7 +356,9 @@ button.count:hover { background: var(--pill); }
 .rs.customerin { background: var(--ontime); color: #ffffff; }
 /* A late driver overrides the step color: amber while the passenger's wait stays inside the limit, solid red past it. */
 .rs.late { background: var(--delayed-tint); border-color: var(--delayed); color: var(--delayed); }
-.rs.latebad { background: var(--needs); border-color: var(--needs); color: #ffffff; font-weight: 600; }
+.rs.latebad { background: var(--broke); border-color: var(--broke); color: #ffffff; font-weight: 600; }
+.rs.hold { background: var(--raised); border: 1px dashed var(--line-strong); color: var(--text-2); }
+.rs.hold.pv { border-color: var(--ai-ink); background: var(--panel); color: var(--ai-ink); font-weight: 600; }
 .rs .lt { font: 600 14px/1 var(--f-num); }
 .rs.done { background: var(--raised); color: var(--text-3); }
 .rs.quote { background: var(--panel); border: 1px dashed var(--line-strong); color: var(--text-3); }
@@ -397,7 +403,7 @@ button.rs:hover { box-shadow: 0 0 0 3px var(--raised); }
 .gate-card .btn { justify-self: start; margin-left: -10px; }
 .fs.gate { color: var(--delayed); font-weight: 500; }
 .bracket .vl { position: absolute; left: 6px; top: 1px; font: 600 10px/12px var(--f-ui); color: var(--text-3); background: none; }
-.bracket.broken .vl { color: var(--needs); background: none; }
+.bracket.broken .vl { color: var(--broke); background: none; }
 .rail-ctx { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 6px; background: var(--raised); color: var(--text-2); font-size: 13px; line-height: 18px; }
 .rail-ctx .ic { margin-top: 2px; color: var(--text-3); }
 .sec { display: flex; flex-direction: column; gap: 10px; }
@@ -503,11 +509,7 @@ body.h-dragging, body.h-dragging * { cursor: grabbing !important; }
 .h-own.h-ok { border-style: solid; border-color: var(--text); background: var(--hover); }
 /* The assistant on the by-hand board: violet cards; the families in them use the grid's own code chips. */
 .ai-switch { display: flex; align-items: center; gap: 8px; margin-right: 4px; color: var(--text-2); font-size: 13px; }
-.ai-move { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.ai-arrow { margin: 0 4px; color: var(--selected-bar); font-weight: 600; font-size: 18px; line-height: 1; }
-.ai-own { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 5px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .ai-story { margin: 0; }
-.ai-meta { margin: 0; color: var(--text-2); font-size: 13px; line-height: 18px; }
 .ai-whol { display: grid; gap: 2px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 13px; line-height: 18px; }
 .ai-pv { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--selected-bar); font-size: 13px; }
 .ai-pv.off { color: var(--text-2); }
@@ -515,6 +517,10 @@ body.h-dragging, body.h-dragging * { cursor: grabbing !important; }
 /* Smaller cards, so more decisions fit beside the grid. */
 .ai-card.x.v2 { padding: 12px 14px; gap: 8px; }
 .ai-card.v2 .prob .t { font-size: 15px; line-height: 20px; }
+.ai-card.x.v2 .prob { align-items: flex-start; }
+.ai-card.x.v2 .prob .t { line-height: 24px; text-wrap: balance; }
+.ai-card.x.v2 .prob .actby { line-height: 24px; }
+.ai-card.x.v2 .prob .fc { margin-right: 3px; vertical-align: 1px; }
 .ai-card.v2 .ai-story, .ai-card.v2 .why { font-size: 13px; line-height: 19px; }
 .ai-card.c.v2 { padding: 10px 12px; gap: 4px; }
 .ai-card.c.v2 .fixline > span:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 18px; }
@@ -533,7 +539,6 @@ body.h-dragging, body.h-dragging * { cursor: grabbing !important; }
 .ai.lead { scroll-margin-top: 64px; } /* clear of the rail's pinned header when it scrolls into view */
 .ai-card.x:focus-visible { outline-offset: 3px; }
 .hm-undo { flex: none; align-self: flex-start; margin: -4px -6px 0 0; }
-.ai-res { display: inline-flex; align-items: center; gap: 3px; }
 /* The transfer, drawn in the grid's 24px left margin beside the pickup times, under the pinned headers. */
 #rows { position: relative; }
 .ai-arrows { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; color: var(--selected-bar); pointer-events: none; }
@@ -555,6 +560,12 @@ body.h-dragging, body.h-dragging * { cursor: grabbing !important; }
 @keyframes chipGlow { to { box-shadow: 0 0 12px 1px rgba(245, 87, 127, 0.45), 0 0 4px rgba(139, 92, 246, 0.5); } }
 /* The conf # the families land in, or the ride whose driver changes. */
 .ai-t { color: var(--ai-ink); font-weight: 700; }
+.drv-swap { display: grid; align-self: center; margin-top: -3px; }
+.drv-swap s { color: var(--text-3); font-size: 11px; line-height: 11px; }
+.drv-swap b { line-height: 14px; }
+.drv-swap.in b { animation: drvIn 0.6s cubic-bezier(.3,.7,.2,1) 0.15s backwards; }
+@keyframes drvIn { from { opacity: 0; transform: translateX(18px); } }
+@media (prefers-reduced-motion: reduce) { .drv-swap.in b { animation: none; } }
 /* The rides the suggestion changes, and a ride it would make (.draft, not booked: it opens filled in), wear a ring,
    a wash of the AI colors and a soft halo until you approve or put it back. The wash sits under the text. */
 .row.draft, .row.draft.sel, .row.draft.open, .row.ai-row, .row.ai-row.sel, .row.ai-row.open { position: relative; z-index: 1; background: var(--panel); box-shadow: none; }
@@ -897,6 +908,7 @@ button.mres:hover { border-color: var(--line-strong); background: var(--hover); 
 .cbox { width: 18px; height: 18px; display: grid; place-items: center; border: 1.5px solid var(--line-strong); border-radius: 4px; background: var(--panel); color: var(--flap-text); }
 .cbox[aria-checked="true"] { background: var(--flap); border-color: var(--flap); }
 .cbox:disabled { opacity: 0.5; }
+.rule-set { color: var(--text-2); font-weight: 600; }
 .note-line { display: flex; align-items: flex-start; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--hover); color: var(--text-2); font-size: 13px; line-height: 18px; }
 .note-line .ic { margin-top: 2px; color: var(--text-3); }
 .note-line.warn { background: var(--delayed-tint); color: var(--delayed); }
@@ -1122,7 +1134,7 @@ button.nr-ai:hover { box-shadow: 0 4px 12px rgba(19, 32, 48, 0.10); }
 .sum-leave { color: var(--text-2); }
 .sum-leave b { color: var(--text); font-weight: 600; }
 /* ---------- Driver timeline ---------- */
-/* Blue is ride progress, amber a tight turnaround, solid red an overlap, violet only the assistant's suggestion. */
+/* Blue is ride progress, amber a tight turnaround, purple an overlap and the assistant's fix for it. */
 .timeline { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--panel); }
 .tl-bar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .tl-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-2); font-size: 13px; line-height: 18px; }
@@ -1133,7 +1145,7 @@ button.nr-ai:hover { box-shadow: 0 4px 12px rgba(19, 32, 48, 0.10); }
 .tl-sw.st-customerin { background: var(--ontime); border-color: var(--ontime); }
 .tl-sw.st-done { background: var(--raised); border-color: var(--raised); }
 .tl-sw.gap { height: 0; border: 0; border-top: 2px dotted var(--delayed); border-radius: 0; }
-.tl-sw.over { background: var(--needs); border-color: var(--needs); }
+.tl-sw.over { background: var(--broke); border-color: var(--broke); }
 .tl-sw.ghost { border: 1.5px dashed var(--selected-bar); background: var(--selected); }
 .tl-hint { margin-left: auto; color: var(--text-3); font-size: 13px; line-height: 18px; }
 .tl-scroll { flex: 1; min-height: 0; overflow: auto; }
@@ -1169,8 +1181,9 @@ button.nr-ai:hover { box-shadow: 0 4px 12px rgba(19, 32, 48, 0.10); }
 .tl-b.st-noshow .tl-p, .tl-b.st-cancelled .tl-p { text-decoration: line-through; }
 .tl-b.dec { box-shadow: inset 3px 0 0 var(--selected-bar); }
 .tl-b.sel { z-index: 2; border-color: var(--selected-bar); background: var(--selected); color: var(--text); box-shadow: inset 3px 0 0 var(--selected-bar), 0 4px 12px rgba(19, 32, 48, 0.12); }
-.tl-b.over { border: 1.5px solid var(--needs); }
-.tl-ov { position: absolute; top: 3px; right: 4px; padding: 0 5px; border-radius: 3px; background: var(--needs); color: #fff; font: 600 10px/14px var(--f-ui); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; }
+.tl-b.over { border: 1.5px solid var(--broke); }
+.tl-b.hold { border-style: dashed; background: var(--raised); color: var(--text-2); }
+.tl-ov { position: absolute; top: 3px; right: 4px; padding: 0 5px; border-radius: 3px; background: var(--broke); color: #fff; font: 600 10px/14px var(--f-ui); font-style: normal; letter-spacing: 0.04em; text-transform: uppercase; }
 .tl-b.dim { opacity: 0.35; }
 .tl-b.fixed { cursor: pointer; }
 .tl-b.flash { animation: tlFlash 1.8s ease; }
@@ -1217,29 +1230,29 @@ button.nr-ai:hover { box-shadow: 0 4px 12px rgba(19, 32, 48, 0.10); }
 .mp-row-t b .t3 { font-weight: 400; }
 .mp-row-t > span { color: var(--text-2); font-size: 13px; line-height: 18px; }
 .mp-row-t .lt { color: var(--delayed); font: 600 13px/18px var(--f-num); }
-.mp-row-t .lt.bad { color: var(--needs); }
+.mp-row-t .lt.bad { color: var(--broke); }
 .mp-time { flex: none; width: 42px; font-size: 15px; line-height: 20px; }
 .mp-dot { flex: none; display: inline-block; width: 12px; height: 12px; margin-top: 4px; border: 2px solid var(--text-3); border-radius: 50%; background: var(--panel); }
 .mp-dot.st-ontheway { border-color: var(--ontime); }
 .mp-dot.st-arrived { border-color: var(--ontime); background: var(--ontime-tint); }
 .mp-dot.st-customerin { border-color: var(--ontime); background: var(--ontime); }
 .mp-dot.late { border-color: var(--delayed); background: var(--delayed-tint); }
-.mp-dot.latebad { border-color: var(--needs); background: var(--needs); }
+.mp-dot.latebad { border-color: var(--broke); background: var(--broke); }
 
 .mp-map {
   --mp-bg: #e7e6e3; --mp-card: rgba(247, 247, 245, 0.93); --mp-solid: #f7f7f5; --mp-ink: #1d1d22; --mp-ink-2: #5c5c66; --mp-ink-3: #8a8a93;
   --mp-line: rgba(20, 20, 30, 0.08); --mp-hover: rgba(20, 20, 30, 0.05); --mp-route: #2563eb; --mp-slow: #e99a12; --mp-heavy: #d9291f;
-  --mp-pin: #2b2a5a; --mp-halo: rgba(240, 240, 237, 0.96); --mp-ok: #16703f; --mp-ok-tint: #e3f1e7; --mp-late: #a86000; --mp-bad: #c4302b;
+  --mp-pin: #2b2a5a; --mp-halo: rgba(240, 240, 237, 0.96); --mp-ok: #16703f; --mp-ok-tint: #e3f1e7; --mp-late: #a86000; --mp-bad: #6236c9;
   --mp-shadow: 0 8px 24px rgba(20, 20, 30, 0.14), 0 1px 3px rgba(20, 20, 30, 0.10);
   position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--mp-bg); color: var(--mp-ink);
 }
 .mp-map.night {
   --mp-bg: #2b2a31; --mp-card: rgba(46, 45, 53, 0.93); --mp-solid: #2e2d35; --mp-ink: #f2f1f6; --mp-ink-2: #b6b5c0; --mp-ink-3: #8b8a95;
   --mp-line: rgba(255, 255, 255, 0.10); --mp-hover: rgba(255, 255, 255, 0.06); --mp-route: #3b76ff; --mp-slow: #f5ac2a; --mp-heavy: #ef3e32;
-  --mp-pin: #f2f1f6; --mp-halo: rgba(24, 23, 29, 0.94); --mp-ok: #3fca7d; --mp-ok-tint: #1f4a32; --mp-late: #f3b44a; --mp-bad: #f0574d;
+  --mp-pin: #f2f1f6; --mp-halo: rgba(24, 23, 29, 0.94); --mp-ok: #3fca7d; --mp-ok-tint: #1f4a32; --mp-late: #f3b44a; --mp-bad: #a78bfa;
   --mp-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
 }
-.mp-map > .mp-canvas { position: absolute; inset: 0; } /* beats MapLibre's own .maplibregl-map { position: relative } */
+.mp-map > .mp-canvas { position: absolute; inset: 0; z-index: 0; isolation: isolate; } /* beats MapLibre's own .maplibregl-map { position: relative } */
 .mp-canvas .maplibregl-canvas { outline: none; }
 .mp-loading { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; color: var(--mp-ink-2); font-size: 15px; pointer-events: none; }
 .mp-map .maplibregl-ctrl-attrib { background: var(--mp-card); color: var(--mp-ink-3); font: 11px/16px var(--f-ui); }
@@ -1719,10 +1732,6 @@ button.nr-ai:hover { box-shadow: 0 4px 12px rgba(19, 32, 48, 0.10); }
 .sms-dl dd { margin: 0; }
 .sms-acts { display: flex; flex-wrap: wrap; gap: 4px; }
 /* Inbox: Gmail and SMS side by side. Each item carries its source mark; the channel filter splits them. */
-.nav-src { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: 1px; }
-.nav-src[hidden] { display: none; }
-.src-n { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px 0 5px; border-radius: 9px; background: var(--flap); color: var(--flap-text); font-weight: 600; font-size: 12px; line-height: 1; }
-.hdr .src-n { background: var(--hdr-text); color: #1b1a30; }
 .gm-mark { flex: none; display: block; }
 .src-t { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-3); }
 .via { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--text-2); vertical-align: -1px; }
@@ -1764,7 +1773,8 @@ button.nr-ai:hover { box-shadow: 0 4px 12px rgba(19, 32, 48, 0.10); }
 }
 
 /* ---------- Requests ---------- */
-.nav-n { display: inline-grid; place-items: center; min-width: 20px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: var(--flap); color: var(--flap-text); font-weight: 600; font-size: 12px; line-height: 1; vertical-align: 1px; }
+/* A small count on the word's top right corner. */
+.nav-n { position: relative; top: -8px; display: inline-grid; place-items: center; box-sizing: border-box; min-width: 15px; height: 15px; margin: 0 -7px 0 -2px; padding: 0 4px; border-radius: 8px; background: var(--flap); color: var(--flap-text); font-weight: 600; font-size: 11px; line-height: 1; vertical-align: baseline; }
 .requests { flex: 1; min-height: 0; display: grid; grid-template-columns: 400px minmax(0, 1fr); background: var(--panel); }
 .rq-list { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
 .rq-lh { display: grid; gap: 10px; padding: 20px 20px 14px; border-bottom: 1px solid var(--line); }
@@ -2393,6 +2403,7 @@ const lateText = m => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} m
 // Flights land within three hours of now are in the air; later ones are still on schedule.
 function flightState(code, breaks) {
   const f = FLIGHTS[code], t = tm(f.lands), lands = f.lands;
+  if (f.off) return { fs: f.off === 'cancelled' ? 'cancelled' : 'diverted', fsLabel: f.off === 'cancelled' ? 'Canceled' : `Going to ${f.off}`, lands, landsKind: 'cancelled' };
   if (f.gate) return { fs: 'gate', fsLabel: `Delayed ${lateText(f.late)}`, lands: `~${lands}`, landsKind: 'delayed' };
   if (t < NOW) return { fs: 'landed', fsLabel: f.late ? `Landed ${lateText(f.late)} late` : 'Landed', lands, landsKind: 'plain' };
   if (breaks) return { fs: 'breaks', fsLabel: `Delayed ${lateText(f.late)}`, lands, landsKind: 'breaks' };
@@ -2796,16 +2807,30 @@ const AS_BOOKED = {
   r448091: { driver: 'Chris', vehicle: 'Sedan' },
   r448105: { fam: [['Melanie Shore', 2, 'AA 3033']], vehicle: 'Sedan', driver: 'Jason', car: 'SUV 1' },
   r448318: { fam: [['Jenna Pruitt', 2, 'AA 2107']], vehicle: 'Sedan', driver: 'Emily' },
-  r448902: { driver: 'Emily' },
+  r448902: { driver: 'Kyle' },
 };
 // The dispatcher's two cases, staged on real rides. DL 889 took off 40 min late, and UA 2089 is 40 min late too.
 // Case 1: Group 10's van can't wait for 10D and 10E (DL 889); Group 13's sedan job in an SUV lands at the same time.
 // Case 2: 8A and 8B are both late, so Danny can't be back for 27A at 14:21; 9A's Sprinter (6 people) has room.
+// Case 4: the everyday one. Kevin Doyle booked a private car, and AS 629 lands 35 min late, so Kyle has two rides at
+// once. Nobody shares a private car, so another driver takes him.
 // DL 877 stays held at the gate, so the wait-for-takeoff rule still shows.
 const HAND_FLIGHTS = {
   'DL 889': { lands: '13:26', late: 40, why: 'Waited for a late inbound plane, took off 40 min late' },
   'UA 2089': { lands: '13:05', late: 40, why: 'Air traffic control hold at departure' },
+  'AS 629': { lands: '12:56', late: 35, why: 'Air traffic control hold at departure' },
+  'AS 74': { lands: '15:48', off: 'cancelled', why: 'Canceled by the airline' },
+  'AS 3286': { lands: '12:24', off: 'Portland', why: 'Sent to Portland by the airline' },
+  'AS 82': { lands: '19:20' }, 'AS 2391': { lands: '14:40' }, // the flights they come back on
 };
+// Cases 5 and 6: a flight that isn't coming, canceled or sent to another city. The assistant asks the passenger for
+// the new flight and puts the driver on hold. The answer comes back as a second card, so nothing moves on its own.
+// `says` is the passenger's text, played a few seconds after Approve.
+const NEW_FLIGHT = {
+  r448803: { code: 'AS 82', says: 'Thanks for checking! They put me on AS 82. It lands at 7:20 pm.' },
+  r448658: { code: 'AS 2391', says: 'We’re flying on to Seattle on AS 2391. It lands at 2:40 pm.' },
+};
+const offFlight = r => { const f = HAND && r.fam && r.fam.length === 1 && FLIGHTS[r.fam[0][2]]; return f && f.off ? f : null; };
 // Short codes for Lumora families, like seat numbers: the manifest group, then a letter per family (3A, 3B, 3C).
 // Lumora bookings made on their own continue after Group 24. A family keeps its code wherever it rides.
 const FCODE = {};
@@ -2822,8 +2847,12 @@ const famCode = f => FCODE[f[0]] || '';
 const famsSaid = fams => fams.every(famCode) ? fams.map(famCode).join(' + ') : fams.map(f => `${f[0]}’s family`).join(' and ');
 const rideSaid = r => r.fam && r.fam.every(famCode) ? famsSaid(r.fam) : `${r.party}’s ride`;
 const famNames = fams => fams.map(f => `${famCode(f) ? `${famCode(f)} ` : ''}${f[0]} (${f[1]}, ${f[2]})`).join(', ');
-// Only colleagues share a car. Everybody else rides privately, unless the company that booked says sharing is fine.
+// The general rule: a private car is never shared, not even on the same flight to the same place. When a flight is
+// late, only the driver changes. A company can agree to its own playbook: Lumora lets its colleagues share a car
+// (Settings, Dispatch rules).
 const SHARE_OK = new Set(['Lumora']);
+const sharesCars = r => SHARE_OK.has(r.acct) && S.cfg.share;
+const whyAlone = r => SHARE_OK.has(r.acct) ? `Sharing is off for ${r.acct}` : `${r.party} booked a private car`;
 let HMOVES = [], HBASE = [];
 // When a family reaches the curb. A delay announced at the gate doesn't count until the plane takes off.
 const curbAt = f => (FLIGHTS[f[2]].gate ? schedOf(f[2]) : tm(FLIGHTS[f[2]].lands)) + readyOf(f[1])[1];
@@ -2846,7 +2875,8 @@ function retime(r) {
 const legMin = (a, b) => a === b ? 0 : PL[a].code ? driveToAirport(b) : PL[b].code ? driveToAirport(a) : 25;
 function handDriverLate() {
   for (const d of Object.keys(DRIVERS)) {
-    const rs = LIVE.filter(r => r.driver === d && !r.hidden && !r.quote && !isClosed(r)).sort((a, b) => a.pickup - b.pickup);
+    for (const r of LIVE) if (r.driver === d && r.hold) r.late = r.lateWhy = r.latePrev = null;
+    const rs = LIVE.filter(r => r.driver === d && !r.hidden && !r.quote && !r.hold && !isClosed(r)).sort((a, b) => a.pickup - b.pickup);
     rs.forEach((r, i) => {
       const p = rs[i - 1], over = p ? p.pickup + legMin(p.pu, p.do) + 10 + legMin(p.do, r.pu) - r.pickup : 0;
       r.late = over > 0 && r.ride === 'assigned' ? `~${over} min late` : null;
@@ -2869,10 +2899,11 @@ function handInit() {
   try { HMOVES = JSON.parse(store.get(HAND_KEY)) || []; } catch { HMOVES = []; }
   HMOVES = HMOVES.filter(applyMove);
   handDriverLate();
+  askSync();
 }
 // Entries in the moves list: an approved suggestion counts once, a preview not at all.
 const handCount = () => HMOVES.filter(m => !m.pv && (!m.grp || m.text)).length;
-const handSave = () => store.set(HAND_KEY, JSON.stringify(HMOVES.filter(m => !m.pv)));
+const handSave = () => { store.set(HAND_KEY, JSON.stringify(HMOVES.filter(m => !m.pv))); askSync(); };
 // Back to the plan as booked, then every move again in order. Undo is the same, minus the last move.
 function handRebuild() {
   LIVE.splice(0, LIVE.length, ...HBASE.map(r => structuredClone(r)));
@@ -2885,7 +2916,8 @@ function handRebuild() {
 function applyMove(m) {
   const src = findRide(m.from);
   if (!src) return false;
-  if (m.t === 'edit') { Object.assign(src, m.set); src.aff = !!AFF_NAMES[src.driver]; src.total = priceOf(src); return true; }
+  if (m.needs && !HMOVES.some(x => x.grp === m.needs)) return false; // the new flight only stands while the question does
+  if (m.t === 'edit') { Object.assign(src, structuredClone(m.set)); if (m.set.fam) retime(src); src.aff = !!AFF_NAMES[src.driver]; src.total = priceOf(src); return true; }
   if (!src.fam) return false;
   const k = m.t === 'ride' ? 0 : src.fam.findIndex(f => f[0] === m.fam), to = m.to && findRide(m.to);
   if (k < 0 || (m.to && !to)) return false;
@@ -2953,13 +2985,17 @@ function handUndoEntry(head) {
   const cut = new Set(keep.filter(m => m.grp && !HMOVES.includes(m)).map(m => m.grp)); // a suggestion that lost a move goes whole
   if (cut.size) { HMOVES = HMOVES.filter(m => !cut.has(m.grp)); handRebuild(); }
   const lost = keep.filter(m => !HMOVES.includes(m) && (!m.grp || m.text)).length;
+  const fell = keep.filter(m => !HMOVES.includes(m) && m.texts);
   handSave();
   logChange(`Undid: ${head.text}`);
   if (head.grp) { AI_CACHE.key = ''; if (aiDecisions().some(d => d.id === head.grp)) { S.aiOpen = head.grp; aiHintSoon(); } } // the suggestion is back on top, and its card glows a moment
   S.toast = null;
   renderAll();
   const also = lost ? ` ${lost} later ${lost === 1 ? 'move' : 'moves'} relied on it, so ${lost === 1 ? 'it was' : 'they were'} undone too.` : '';
-  const tell = head.told && head.told.length ? ` ${andList(head.told)} ${head.told.length === 1 ? 'gets' : 'get'} a text that it’s off.` : '';
+  // One text each, even when two moves fell together.
+  const off = [head, ...fell].flatMap(m => m.texts || []), told = [...new Set([head, ...fell].flatMap(m => m.told || []))];
+  smsPush(off.filter((x, i) => off.findIndex(y => y.to === x.to && y.id === x.id) === i).map(x => ({ ...x, text: 'Please ignore our last text. Nothing has changed yet.' })));
+  const tell = told.length ? ` ${andList(told)} ${told.length === 1 ? 'gets' : 'get'} a text that it’s off.` : '';
   toast(`Undid: ${head.text}.${also}${tell}`);
   railFocus();
 }
@@ -2985,7 +3021,7 @@ function handRailHTML(done) {
       <button class="btn ghost sm hm-undo" data-a="h-undo-one" data-v="${i}" aria-label="Undo move ${n + 1}: ${esc(m.text)}">Undo</button>
     </li>`).join('');
   return `<section class="sec"><div class="sec-t ${done ? '' : 'big'}">${done ? ic('history', 15) : ''}<b>${done ? 'Done' : 'Your moves'}</b><span class="cnt">${saved.length}</span></div>
-      ${done ? '' : '<p class="muted sm">The Lumora groups are as booked, and nothing is fixed. Each family has a code: 3C is the third family in Group 3. Red is the family that breaks its van. Drag a ride onto another ride to put them in one car. To move one family, open the ride and drag the family.</p>'}
+      ${done ? '' : '<p class="muted sm">The Lumora groups are as booked, and nothing is fixed. Each family has a code: 3C is the third family in Group 3. Purple is the family that breaks its van. Drag a ride onto another ride to put them in one car. To move one family, open the ride and drag the family.</p>'}
       ${saved.length ? `<ol class="hmoves">${moves}</ol>
         <div class="actions"><button class="btn sec sm" data-a="h-undo">Undo last move</button><button class="btn ghost sm" data-a="h-copy">Copy moves</button><span class="spacer"></span><button class="btn ghost sm" data-a="h-reset">Start over</button></div>`
         : `<p class="muted">${done ? 'Approved suggestions and your own moves land here.' : 'No moves yet. Each one lands here so you can write down why.'}</p>`}
@@ -3004,8 +3040,8 @@ function hCheck(d, to) {
   const t = findRide(to);
   if (!t || t === src) return { same: true };
   if (!hMovable(t)) return { why: t.fam ? 'That ride is already underway' : 'Not an airport pickup' };
-  if (!SHARE_OK.has(src.acct)) return { why: `${src.party} booked a private car` };
-  if (!SHARE_OK.has(t.acct)) return { why: `${t.party} booked a private car` };
+  if (!sharesCars(src)) return { why: whyAlone(src) };
+  if (!sharesCars(t)) return { why: whyAlone(t) };
   if (t.acct !== src.acct) return { why: `${t.party} is with another company` };
   if (t.pu !== src.pu) return { why: `Picks up at ${PL[t.pu].name}` };
   if (t.do !== src.do) return { why: `Goes to ${PL[t.do].name}, not ${PL[src.do].name}` };
@@ -3105,10 +3141,9 @@ const AFF_COST = { Sedan: 110, MKT: 130, SUV: 170, Cadillac: 170, Van: 260, Spri
 const UBER_COST = { Sedan: 70, MKT: 90, SUV: 110, Cadillac: 110 };
 const classFor = pax => pax <= 3 ? 'Sedan' : pax <= 6 ? 'SUV' : 'Sprinter';
 const sumPax = fams => fams.reduce((n, f) => n + f[1], 0);
-const canShare = (a, b) => SHARE_OK.has(a.acct) && a.acct === b.acct && a.pu === b.pu && a.do === b.do;
+const canShare = (a, b) => sharesCars(a) && a.acct === b.acct && a.pu === b.pu && a.do === b.do;
 const spread = (fams, curb = curbAt) => { const t = fams.map(curb); return { ready: Math.max(...t), first: Math.min(...t), wait: Math.max(...t) - Math.min(...t) }; };
 const an = w => /^(?:[AEIO]|SUV|MKT|XTS)/.test(w) ? `an ${w}` : `a ${w}`;
-const are = fams => fams.length > 1 ? 'are' : 'is';
 const cf = r => codeOf(r);
 const driverSaid = r => !r.driver || r.driver === '—' ? 'No driver yet' : r.aff ? `${r.driver} (affiliate)` : r.driver;
 // "10A–C", "8A + 8B": the way the grid shows them.
@@ -3121,11 +3156,11 @@ function codesShort(fams) {
   }
   return runs.flatMap(x => x.n >= 3 ? [`${x.g}${x.from}–${x.to}`] : Array.from({ length: x.n }, (_, i) => `${x.g}${String.fromCharCode(x.from.charCodeAt(0) + i)}`)).join(' + ');
 }
-// "AS 920, 39 min", "DL 889 and UA 2089, 40 min each"
-const lateSaid = fams => {
+// "AS 920 is 39 min late", "DL 889 and UA 2089 are 40 min late". The card's title says who.
+const flightLate = fams => {
   const fl = [...new Set(fams.map(f => f[2]))], mins = [...new Set(fl.map(c => FLIGHTS[c].late || 0))];
-  if (mins.length === 1) return `${fl.join(' and ')}, ${lateText(mins[0])}${fl.length > 1 ? ' each' : ''}`;
-  return fl.map(c => `${c}, ${lateText(FLIGHTS[c].late || 0)}`).join(' · ');
+  if (mins.length > 1) return andList(fl.map(c => `${c} is ${lateText(FLIGHTS[c].late || 0)} late`));
+  return `${andList(fl)} ${fl.length > 1 ? 'are' : 'is'} ${lateText(mins[0])} late`;
 };
 // Would this ride's driver still make his next ride if this pickup moved to `at`?
 function makesNext(r, at) {
@@ -3164,11 +3199,12 @@ function aiWho(ids, after) {
 }
 // Everyone Approve texts, named before it's pressed: the drivers on the new plan, the driver taken off the ride,
 // and a passenger who gets the free upgrade text (with the text itself). The toast after Approve names the same people.
+const nameOnly = n => n.replace(' (affiliate)', '');
 function aiTell(d) {
-  const drivers = d.who.map(w => { const i = w.indexOf(': '); return { name: w.slice(0, i), what: w.slice(i + 2) }; }).filter(x => !/No driver/.test(x.name));
+  const drivers = d.who.map(w => { const i = w.indexOf(': '); return { name: nameOnly(w.slice(0, i)), what: w.slice(i + 2) }; }).filter(x => !/No driver/.test(x.name));
   const off = d.off && !drivers.some(x => x.name === d.off) ? [{ name: d.off, what: `taken off ${d.offRide}` }] : [];
   const ups = S.msgOn.upgrade ? d.ups.map(r => ({ name: r.party, what: 'the free upgrade text', text: autoText('upgrade', r) })) : [];
-  return drivers.concat(off, ups);
+  return (d.pax ? [{ name: d.pax, what: 'the text about the flight' }] : []).concat(drivers, off, ups);
 }
 const andList = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 function aiActBy(ids, after) {
@@ -3188,7 +3224,7 @@ function aiVan(R) {
   if (!B.length || !stay.length) return null;
   const firstF = R.fam.find(f => curbAt(f) === sp.first), firstC = famCode(firstF) || `${firstF[0]}’s family`, stayAt = spread(stay).ready;
   const share = shareTargets(R, B)[0], own = optOwn(B, R), cls = classFor(sumPax(B));
-  const head = `${codesShort(B)} ${are(B)} late (${lateSaid(B)}).`;
+  const head = `${flightLate(B)}.`;
   const why0 = `${firstC} would wait ${sp.wait} min for ${codesShort(B)}. Our limit is ${S.cfg.limit}, so ${codesShort(stay)} ${stay.length > 1 ? 'go' : 'goes'} at ${fmt(stayAt)}.`;
   const leave = `${firstC} waits ${sp.wait} min`;
   let d;
@@ -3197,21 +3233,21 @@ function aiVan(R) {
     const moves = B.map(f => ({ t: 'fam', from: R.id, fam: f[0], to: T.id }));
     d = { id: `van-${R.id}`, kind: 'share', moves, touch: [R.id, T.id], anim: B.map(f => f[0]),
       title: `${codesShort(B)} ${B.length > 1 ? 'ride' : 'rides'} with ${tCodes}`, from: B, to: T.fam, story: head,
-      why: [why0, `${tCodes} is ${job}: ${T.pax} of ${share.seats} seats used.`, `With ${codesShort(B)} on board it leaves at ${fmt(share.ready)}, and the longest wait is ${share.wait} min.`, `All Lumora colleagues going to the ${PL[R.do].name}, so they can share. No family is split.`],
+      why: [why0, `${tCodes} is ${job}: ${T.pax} of ${share.seats} seats used.`, `With ${codesShort(B)} on board it leaves at ${fmt(share.ready)}, and the longest wait is ${share.wait} min.`, `${R.acct}’s playbook: colleagues going to the same place can share a car. No family is split.`],
       options: [{ label: T.aff ? 'Affiliate' : 'In-house', text: `${codesShort(B)} ride with ${tCodes}`, cost: '$0', pick: true },
         own.d ? { label: 'In-house', text: `Own ${own.cls.toLowerCase()} with ${own.d.d}`, cost: '$0 · extra run' } : null, ...optLadder(B, cls, leave)].filter(Boolean),
-      cost: `$0, no extra car`, arrows: [[R.id, T.id]] };
+      arrows: [[R.id, T.id]] };
   } else {
     const nid = `r${nextConf()}`, moves = [{ t: 'fam', from: R.id, fam: B[0][0], to: null, nid }, ...B.slice(1).map(f => ({ t: 'fam', from: R.id, fam: f[0], to: nid }))];
     if (own.d) moves.push({ t: 'edit', from: nid, set: { driver: own.d.d, aff: false, car: DRIVERS[own.d.d] } });
     const f = own.d && own.d.f, back = f && f.next ? ` and back for their ${fmt(f.next.pickup)} with ${f.slack} min to spare` : '';
     d = { id: `van-${R.id}`, kind: 'own', moves, touch: [R.id, nid], anim: B.map(f => f[0]),
-      title: `${codesShort(B)} ${B.length > 1 ? 'get' : 'gets'} their own car${own.d ? `, ${own.d.d} drives` : ''}`, from: B, toOwn: own.d ? own.d.d : 'affiliate', story: `${head} No colleague’s car has room near ${fmt(own.at)}.`,
-      why: [why0, `No Lumora car to the ${PL[R.do].name} is ready near ${fmt(own.at)} with room for ${sumPax(B)}.`,
+      title: `New ride for ${codesShort(B)}${own.d ? `, ${own.d.d} drives` : ''}`, head: `${codesShort(B)} ${B.length > 1 ? 'need' : 'needs'} a new ride`, from: B, toOwn: own.d ? own.d.d : 'affiliate', story: `${head} ${sharesCars(R) ? 'Nobody to pair with.' : `${whyAlone(R)}.`}`,
+      why: [why0, sharesCars(R) ? `No ${R.acct} car to the ${PL[R.do].name} is ready near ${fmt(own.at)} with room for ${sumPax(B)}.` : `${whyAlone(R)}, so they get a car of their own.`,
         own.d ? `${own.d.d} is free${f.prev ? `: back at SEA from their ${fmt(f.prev.pickup)} in time` : ''}${back}.` : 'No in-house driver is free, so it goes to an affiliate.',
-        own.d && f.up ? `${own.d.d} drives ${an(carWord(DRIVERS[own.d.d]))}: a free upgrade, and ${codesShort(B)} get the upgrade text.` : null].filter(Boolean),
+        own.d && f.up ? `${own.d.d} drives ${an(carWord(DRIVERS[own.d.d]))}: bigger than booked, so ${codesShort(B)} get the upgrade text.` : null].filter(Boolean),
       options: [own.d ? { label: 'In-house', text: `${own.d.d}’s ${carWord(DRIVERS[own.d.d])} at ${fmt(own.at)}`, cost: '$0 · extra run', pick: true } : null, ...optLadder(B, cls, leave)].filter(Boolean),
-      cost: own.d ? `$0, an extra run for ${own.d.d}` : `−$${AFF_COST[cls]} margin`, arrows: [[R.id, nid]] };
+      arrows: [[R.id, nid]] };
     if (!own.d) d.options[0].pick = true;
   }
   return d;
@@ -3228,27 +3264,42 @@ function aiLate(J) {
       const T = x.t, tCodes = codesShort(T.fam), pc = codesShort(P.fam);
       d = { id: `late-${J.id}`, kind: 'share', moves: [{ t: 'ride', from: P.id, to: T.id }], touch: [P.id, T.id, J.id], anim: P.fam.map(f => f[0]),
         title: `${pc} ${P.fam.length > 1 ? 'ride' : 'rides'} with ${tCodes}`, from: P.fam, to: T.fam,
-        story: `${pc} ${are(P.fam)} late (${lateSaid(P.fam)}), so ${J.driver} would be ${mins} min late for ${jSaid}. ${tCodes}’s ${carKind(T)} has room.`,
+        story: `${flightLate(P.fam)}, so ${J.driver} would be ${mins} min late for ${jSaid}.`,
         why: [`${J.driver} picks up ${pc} at ${fmt(P.pickup)} and is back at SEA about ${back}: ${mins} min late for ${jSaid} at ${fmt(J.pickup)}. ${limitSaid(J)}`,
           `${tCodes} is ${carName(T)} at ${fmt(T.pickup)}: ${x.pax} of ${x.seats} seats with ${pc}.`,
           `Everyone is ready by ${fmt(x.ready)}, and the longest wait is ${x.wait} min.`,
-          `${J.driver} then makes ${jSaid} at ${fmt(J.pickup)} on time. All Lumora colleagues to the ${PL[P.do].name}; no family is split.`],
+          `${J.driver} then makes ${jSaid} at ${fmt(J.pickup)} on time. ${P.acct}’s playbook lets colleagues share, and no family is split.`],
         options: [{ label: T.aff ? 'Affiliate' : 'In-house', text: `${pc} ride with ${tCodes}`, cost: '$0', pick: true },
           { label: 'Affiliate', text: `Cedar ${vtypeOf(J.vehicle).name} for ${jSaid}`, cost: `−$${AFF_COST[vtypeOf(J.vehicle).key]} margin` },
           { label: 'Leave it', text: `${jSaid} waits ${mins} min`, cost: promised(J) ? `Free ride, −${usd(J.total)}` : 'Over the limit', bad: true }],
-        cost: `$0, no extra car`, arrows: [[P.id, T.id]] };
+        arrows: [[P.id, T.id]] };
     }
+  }
+  // A ride nobody shares keeps its own car, so the fix is another driver for it: ours, else an affiliate.
+  if (!d && P.ride === 'assigned' && !sharesCars(P)) {
+    const alt = bestDriver(P, [J.driver]), who = alt ? alt.d : Object.keys(AFF_NAMES)[0], pSaid = rideSaid(P);
+    const late = P.fam && P.fam.some(f => FLIGHTS[f[2]]?.late);
+    // The passenger hears about it too, with the new driver's name. A bigger car has its own text, so then it's that one.
+    const lf = late && P.fam.find(f => FLIGHTS[f[2]]?.late), toPax = lf && alt && !alt.f.up
+      ? `Hi ${firstOf(P.party)}, ${lf[2]} is ${FLIGHTS[lf[2]].late} min late. ${who} is your driver now and will meet you when you land.` : null;
+    d = { id: `late-${J.id}`, kind: 'driver', off: J.driver, moves: [{ t: 'edit', from: P.id, set: { driver: who, aff: !alt, car: alt ? DRIVERS[who] : null } }], touch: [P.id], anim: [],
+      ...(toPax ? { pax: P.party, texts: [{ id: P.id, to: 'pax', text: toPax }] } : {}),
+      title: `${who} takes ${pSaid}`, from: P.fam && P.fam.every(famCode) ? P.fam : null, toDriver: who,
+      story: `${late ? flightLate(P.fam) : `${J.driver} is busy with ${J.lateWhy}`}, so ${J.driver} would be ${mins} min late for ${jSaid}.`,
+      why: [`${whyAlone(P)}, so nobody else rides along. Only the driver changes.`,
+        `${J.driver} would pick up at ${fmt(P.pickup)} and be back about ${back}. ${jSaid} ${J.fam && J.fam.length > 1 ? 'are' : 'is'} at ${fmt(J.pickup)}. ${limitSaid(J)}`,
+        alt ? `${who} is free then and drives ${an(carWord(DRIVERS[who]))}${alt.f.up ? ': bigger than booked, so the passenger gets the upgrade text' : ', the size that was booked'}.`
+          : 'None of our drivers is free with a car that size, so an affiliate takes it.',
+        toPax && `${firstOf(P.party)} gets: “${toPax}”`].filter(Boolean) };
   }
   if (!d) {
     const alt = bestDriver(J, [J.driver]);
     if (!alt) return null;
     d = { id: `late-${J.id}`, kind: 'driver', off: J.driver, moves: [{ t: 'edit', from: J.id, set: { driver: alt.d, aff: false, car: DRIVERS[alt.d] } }], touch: [J.id], anim: [],
       title: `${alt.d} takes ${jSaid}`, from: J.fam && J.fam.every(famCode) ? J.fam : null, toDriver: alt.d,
-      story: promised(J) ? `${J.driver} is busy with ${J.lateWhy}, so they’d be ${mins} min late for ${jSaid}, and it would be on us. ${alt.d} can take it.`
-        : `${J.driver} is busy with ${J.lateWhy}, so they’d be ${mins} min late for ${jSaid}. ${alt.d} is free.`,
-      why: [`${J.driver} is back at SEA about ${back}: ${mins} min late. ${limitSaid(J)}`, `${alt.d} is free and drives ${an(carWord(DRIVERS[alt.d]))}${alt.f.up ? ': a free upgrade, and the passenger gets the upgrade text' : ''}.`],
-      options: [{ label: 'In-house', text: `${alt.d}’s ${carWord(DRIVERS[alt.d])}`, cost: '$0', pick: true }, { label: 'Leave it', text: `${jSaid} waits ${mins} min`, cost: promised(J) ? `Free ride, −${usd(J.total)}` : 'Over the limit', bad: true }],
-      cost: '$0' };
+      story: `${J.driver} is busy with ${J.lateWhy} and would be ${mins} min late${promised(J) ? ', and it would be on us' : ''}.`,
+      why: [`${J.driver} is back at SEA about ${back}: ${mins} min late. ${limitSaid(J)}`, `${alt.d} is free and drives ${an(carWord(DRIVERS[alt.d]))}${alt.f.up ? ': bigger than booked, so the passenger gets the upgrade text' : ''}.`],
+      options: [{ label: 'In-house', text: `${alt.d}’s ${carWord(DRIVERS[alt.d])}`, cost: '$0', pick: true }, { label: 'Leave it', text: `${jSaid} waits ${mins} min`, cost: promised(J) ? `Free ride, −${usd(J.total)}` : 'Over the limit', bad: true }] };
   }
   return d;
 }
@@ -3259,30 +3310,85 @@ function aiCar(L) {
   const booked = vtypeOf(L.vehicle).name, own = carWord(DRIVERS[L.driver]), ride = rideSaid(L), up = alt.f.up;
   return { id: `car-${L.id}`, kind: 'driver', off: L.driver, moves: [{ t: 'edit', from: L.id, set: { driver: alt.d, aff: false, car: DRIVERS[alt.d] } }], touch: [L.id], anim: [],
     title: `${alt.d} takes ${ride}`, from: L.fam && L.fam.every(famCode) ? L.fam : null, toDriver: alt.d,
-    story: `${L.party} booked ${an(booked)}, and ${L.driver}’s ${own} is too small. ${alt.d}’s ${carWord(DRIVERS[alt.d])} is free${up ? ': a free upgrade' : ''}.`,
+    story: `The booking is for ${an(booked)}, and ${L.driver}’s ${own} is too small. ${alt.d}’s ${carWord(DRIVERS[alt.d])} has room.`,
     why: [`${L.party} booked ${an(booked)}. ${an(own)[0].toUpperCase() + an(own).slice(1)} is smaller, so the bags won’t fit.`,
       `${alt.d} is free${alt.f.prev ? `, back from their ${fmt(alt.f.prev.pickup)} in time` : ''}, and drives ${an(carWord(DRIVERS[alt.d]))}.`,
-      up ? `It’s a free upgrade: ${L.party.split(' ')[0]} pays for ${an(booked)} and gets the upgrade text.` : null].filter(Boolean),
+      up ? `It’s bigger than booked, so ${L.party.split(' ')[0]} gets the upgrade text.` : null].filter(Boolean),
     options: [{ label: 'In-house', text: `${alt.d}’s ${carWord(DRIVERS[alt.d])}`, cost: '$0', pick: true },
       { label: 'Affiliate', text: `Cedar ${booked}`, cost: `−$${AFF_COST[vtypeOf(L.vehicle).key]} margin` },
-      { label: 'Leave it', text: `${an(own)} for ${an(booked)} booking`, cost: 'Not allowed', bad: true }],
-    cost: up ? '$0, a free upgrade' : '$0' };
+      { label: 'Leave it', text: `${an(own)} for ${an(booked)} booking`, cost: 'Not allowed', bad: true }] };
+}
+// A flight that isn't coming: ask the passenger for the new one, and tell the driver to wait. One Approve sends both texts.
+function aiAsk(R) {
+  const f = offFlight(R), code = R.fam[0][2], who = firstOf(R.party), gone = f.off === 'cancelled', drv = R.driver;
+  const toPax = gone ? `Hi ${who}, we see your flight ${code} is canceled. Which flight are you on now? Send us the number and we’ll move your car.`
+    : `Hi ${who}, we see your flight ${code} is now landing in ${f.off}. Are you still coming to Seattle? Send us the new flight and we’ll move your car.`;
+  const toDrv = `${R.party} at ${fmt(R.pickup)} is on hold: ${code} is ${gone ? 'canceled' : `going to ${f.off}`}. We’ll text you the new time.`;
+  const J = LIVE.find(x => !x.hidden && x.latePrev === R.id && drvLate(x));
+  return { id: `ask-${R.id}`, kind: 'ask', moves: [{ t: 'edit', from: R.id, set: { hold: true } }], touch: [R.id], anim: [], pax: R.party,
+    title: `${R.party}’s ride is on hold`, head: `${R.party}’s flight is ${gone ? 'canceled' : `going to ${f.off}`}`,
+    story: `Ask ${who} for the new flight, and tell ${drv} to hold.`,
+    texts: [{ id: R.id, to: 'pax', text: toPax }, { id: R.id, to: drv, text: toDrv }],
+    why: [`${who} gets: “${toPax}”`, `${drv} gets: “${toDrv}”`, J ? `${drv} then makes ${rideSaid(J)} at ${fmt(J.pickup)} on time.` : null, `When ${who} answers, the new time comes here for you to approve.`].filter(Boolean) };
+}
+// The passenger answered with a new flight: the ride moves to it, with the same driver if they can make it. The car
+// stays private, so if they can't, only the driver changes.
+function aiMoveFlight(R) {
+  const nf = NEW_FLIGHT[R.id], who = firstOf(R.party), drv = R.driver, fam = [[R.fam[0][0], R.fam[0][1], nf.code]], f = FLIGHTS[nf.code];
+  const at = tm(f.lands) + readyOf(fam[0][1])[1], tmp = Object.assign({}, R, { fam, pickup: at, hold: false });
+  const fit = driverFit(drv, tmp), stay = !fit.small && !fit.late, alt = stay ? null : bestDriver(tmp, [drv]);
+  const now = stay ? drv : alt ? alt.d : Object.keys(AFF_NAMES)[0], set = { fam, hold: false };
+  if (!stay) Object.assign(set, { driver: now, aff: !alt, car: alt ? DRIVERS[now] : null });
+  return { id: `new-${R.id}`, kind: 'flight', moves: [{ t: 'edit', from: R.id, set, needs: `ask-${R.id}` }], touch: [R.id], anim: [], pax: R.party, off: stay ? null : drv,
+    title: `${R.party} moves to ${nf.code}`, story: `It lands at ${f.lands}. ${stay ? `${drv} is still free.` : `${drv} has another ride then, so ${now} drives.`}`,
+    texts: [{ id: R.id, to: 'pax', text: `Thanks, ${who}. You’re all set: ${now} will meet you at ${ct(at)}.` }, { id: R.id, to: now, text: `${R.party} is now on ${nf.code}. Pickup at ${fmt(at)}.` },
+      stay ? null : { id: R.id, to: drv, text: `${R.party}’s ride went to ${now}. Nothing for you at ${fmt(R.pickup)}.` }].filter(Boolean),
+    why: [`${who} wrote: “${nf.says}”`, `Pickup moves from ${fmt(R.pickup)} to ${fmt(at)}, ${at - tm(f.lands)} min after landing.`,
+      stay ? null : `${whyAlone(R)}, so only the driver changes. ${now} ${alt ? `is free and drives ${an(carWord(DRIVERS[now]))}` : 'takes it'}.`].filter(Boolean) };
+}
+// Rides on hold until the passenger answers. The answer is played here; a real one would come in by text.
+const ASK_MS = 6000, ANSWERS = new Set(), askTimers = {};
+const isAsked = id => HMOVES.some(m => !m.pv && m.from === id && m.set && m.set.hold);
+const aiWaiting = () => Object.keys(NEW_FLIGHT).filter(id => isAsked(id) && !ANSWERS.has(id)).map(findRide).filter(Boolean);
+function askSync() {
+  for (const id of Object.keys(NEW_FLIGHT)) {
+    if (!isAsked(id)) { ANSWERS.delete(id); clearTimeout(askTimers[id]); delete askTimers[id]; }
+    else if (HMOVES.some(m => !m.pv && m.grp === `new-${id}`)) ANSWERS.add(id);
+    else if (!ANSWERS.has(id) && !askTimers[id]) askTimers[id] = setTimeout(() => askAnswer(id), ASK_MS);
+  }
+}
+function askAnswer(id) {
+  delete askTimers[id];
+  // Never under the dispatcher's hands: not over a plan on the grid, an open window, the tour, or words being typed.
+  if (S.aiPv || S.modal || onbBusy() || document.activeElement?.matches('textarea, input, select')) { askTimers[id] = setTimeout(() => askAnswer(id), 1500); return; }
+  const R = findRide(id), nf = NEW_FLIGHT[id], th = smsThreadOf(R, 'pax'), reading = S.view === 'sms' && S.sms.sel === th.id;
+  ANSWERS.add(id); AI_CACHE.key = '';
+  th.msgs.push({ who: 'them', t: fmt(NOW), text: nf.says });
+  if (!reading) { th.unread = (th.unread || 0) + 1; th.ask = true; }
+  logChange(`${R.party} answered: new flight ${nf.code}`);
+  if (aiOn()) S.aiOpen = `new-${id}`;
+  smsBadge(); updateHeader(); renderRail();
+  if (S.view === 'sms') renderSms();
+  const said = `${R.party} answered: ${nf.code}, lands ${FLIGHTS[nf.code].lands}.`;
+  if (S.toast && S.toast.undo) say(said); else toast(said); // the Undo that's up stays up
+  aiHintSoon(200);
 }
 // Every suggestion on the board right now, the most urgent first. Kept while a suggestion is previewed.
 let AI_CACHE = { key: '', list: [] };
 function aiDecisions() {
   if (!aiOn() || S.aiPv) return AI_CACHE.list;
-  const key = JSON.stringify([[...S.aiDeclined], S.cfg.limit, S.cfg.promiseOn, S.cfg.promise, LIVE.map(r => [r.id, r.driver, r.ride, r.pickup, r.hidden, r.car, (r.fam || []).length])]);
+  const key = JSON.stringify([[...S.aiDeclined], [...ANSWERS], S.cfg.limit, S.cfg.share, S.cfg.promiseOn, S.cfg.promise, LIVE.map(r => [r.id, r.hold, r.flight, r.driver, r.ride, r.pickup, r.hidden, r.car, (r.fam || []).length])]);
   if (key === AI_CACHE.key) return AI_CACHE.list;
   const list = [];
   for (const R of LIVE.filter(r => r.broken && hMovable(r))) { const d = aiVan(R); if (d) list.push(d); }
   for (const J of LIVE.filter(r => !r.hidden && lateBad(r) && r.latePrev)) { const d = aiLate(J); if (d) list.push(d); }
+  for (const R of LIVE.filter(r => NEW_FLIGHT[r.id] && hMovable(r) && offFlight(r))) { if (!R.hold) list.push(aiAsk(R)); else if (ANSWERS.has(R.id)) list.push(aiMoveFlight(R)); }
   for (const L of LIVE.filter(r => !r.hidden && carTooSmall(r))) {
     const d = aiCar(L);
     if (!d) continue;
     // Late and too small, with the same driver as the fix: one card that gives both reasons.
     const same = list.find(x => x.id === `late-${L.id}` && x.toDriver === d.toDriver);
-    if (same) { same.why.push(d.why[0]); if (/upgrade/.test(d.cost)) same.cost = d.cost; } else list.push(d);
+    if (same) same.why.push(d.why[0]); else list.push(d);
   }
   for (const d of list) {
     const after = simulate(d.moves), ids = [...new Set(d.touch)];
@@ -3318,7 +3424,12 @@ const aiShown = () => S.aiPv ? aiDecisions().find(x => x.id === S.aiPv) : null;
 const aiMovedFam = name => !!aiShown()?.anim.includes(name);
 const isDraft = r => !!(S.aiPv && r && HMOVES.some(m => m.pv && m.nid === r.id));
 function aiGlowConf(r) { const d = aiShown(); return !!d && (d.arrows ? d.arrows.some(([, b]) => b === r.id) : d.touch.includes(r.id)); }
-// Only on a ride the suggestion would make: a booked ride keeps its booked driver, and its note says who'd drive.
+// A booked ride whose driver would change: the Driver cell crosses out the booked name and shows the new one under it.
+const pvDriver = r => {
+  const was = S.aiPv && S.pvWas?.get(r.id), now = was && findRide(r.id);
+  return now && !now.hidden && now.driver && now.driver !== was.driver ? now.driver : null;
+};
+// The driver's name glows on a ride the suggestion would make.
 const aiGlowDriver = r => !!S.aiPv && !S.pvWas?.has(r.id) && HMOVES.some(m => m.pv && m.t === 'edit' && m.from === r.id && m.set.driver);
 // Glows drawn again (a re-render) start mid-cycle, in step with the ones they replace. 24 s fits every glow loop.
 const glowDelay = () => `${-Math.round(performance.now() % 24000)}ms`;
@@ -3358,16 +3469,24 @@ function aiArrows() {
 }
 
 // Show it on the grid: the moving families fly from their car to the new one. Nothing is saved until Approve.
+// In a tight row a chip can be folded into "+N" (fitChips). It has no place of its own then, so it flies from, or
+// lands on, the "+N" that holds it. The start is kept as a place in its row, since showing the plan can scroll the grid.
 function aiFly(names, run) {
   const q = n => rowsEl.querySelector(`.fc[data-fam="${CSS.escape(n)}"]`);
-  const from = new Map(names.map(n => [n, q(n)?.getBoundingClientRect()]));
+  const spot = el => el && (el.style.display === 'none' ? el.parentElement.querySelector('.fc-more') : el)?.getBoundingClientRect();
+  const rowTop = id => rowsEl.querySelector(`.row[data-v="${id}"]`)?.getBoundingClientRect().top;
+  const from = new Map(names.map(n => {
+    const el = q(n), a = spot(el), row = el?.closest('.row')?.dataset.v;
+    return [n, a && { left: a.left, top: a.top, row, inRow: a.top - rowTop(row) }];
+  }));
   run();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   names.forEach((n, i) => {
     const el = q(n), a = from.get(n);
     if (!el || !a) return;
-    const b = el.getBoundingClientRect(), ghost = el.cloneNode(true);
-    Object.assign(ghost.style, { position: 'fixed', left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, margin: '0', zIndex: '64', pointerEvents: 'none' });
+    a.top = a.inRow + rowTop(a.row) || a.top;
+    const b = spot(el), ghost = el.cloneNode(true);
+    Object.assign(ghost.style, { position: 'fixed', display: '', left: `${a.left}px`, top: `${a.top}px`, width: `${b.width}px`, margin: '0', zIndex: '64', pointerEvents: 'none' });
     ghost.classList.add('fly');
     document.body.append(ghost);
     el.style.visibility = 'hidden';
@@ -3447,9 +3566,10 @@ function aiDecline(id) {
     aiUnpreview(true);
     S.aiDeclined.add(id); AI_CACHE.key = '';
     S.aiOpen = (aiDecisions()[0] || {}).id || null;
-    logChange(`Declined: ${d.title}`);
+    const said = d.kind === 'ask' ? d.head : d.title;
+    logChange(`Declined: ${said}`);
     renderRows(); renderRail(); updateHeader();
-    toast(`Declined: ${d.title}. Nothing changed.`, () => { S.aiDeclined.delete(id); AI_CACHE.key = ''; S.aiOpen = id; aiUnpreview(true); renderRail(); updateHeader(); aiHintSoon(0, true); });
+    toast(`Declined: ${said}. Nothing changed.`, () => { S.aiDeclined.delete(id); AI_CACHE.key = ''; S.aiOpen = id; aiUnpreview(true); renderRail(); updateHeader(); aiHintSoon(0, true); });
     railFocus();
     aiHintSoon();
   });
@@ -3473,9 +3593,10 @@ function aiApprove(id, ed) {
   mine.forEach((m, i) => { delete m.pv; Object.assign(m, { ai: true, text: i ? '' : title, sub: i ? '' : `${d.story}${ed ? ` You changed it: ${ed.said}.` : ''} ${who.join('. ')}.`, why: i ? '' : d.why[0] }); });
   S.aiPv = null; S.pvWas = null; handSave(); handDriverLate();
   $('srLive').textContent = ''; // the preview it described is saved now; the toast says what happened
-  const told = [...new Set(d.who.map(w => w.split(':')[0]).concat(d.off || []).map(w => swap && w === swap[0] ? swap[1] : w).filter(w => !/No driver/.test(w)))];
+  const told = [...new Set([d.pax].filter(Boolean).concat(d.who.map(w => nameOnly(w.split(':')[0])).concat(d.off || []).map(w => swap && w === swap[0] ? swap[1] : w).filter(w => !/No driver/.test(w))))];
   const upTo = S.msgOn.upgrade ? mine.filter(m => m.t === 'edit' && m.set.car && carFit(m.set.car, findRide(m.from)) === 'upgrade').map(m => findRide(m.from).party) : [];
   if (mine[0]) mine[0].told = told.concat(upTo); // undo tells the same people it's off
+  if (d.texts && mine[0]) { mine[0].texts = d.texts; smsPush(d.texts); handSave(); }
   logChange(`Approved: ${title}`);
   flash(d.touch);
   S.aiOpen = null; aiDecisions(); S.aiOpen = (AI_CACHE.list[0] || {}).id || null;
@@ -3511,12 +3632,16 @@ function draftApprove(id) {
   if (said.length) { HMOVES.push({ t: 'edit', from: id, set, pv: true, grp: d.id }); handRebuild(); }
   aiApprove(d.id, said.length ? { said: said.join(', '), driver: set.driver } : null);
 }
-// The card: the move as code chips, one line on why, and the cost. A click acts it out on the grid.
+// The card says each thing once: the move is the title, with the families as the grid's own chips, then one line on
+// why. It's about the schedule, so no prices. A click acts it out on the grid.
 function aiChips(fams, cls = '') { return fams.map(f => `<b class="fc ${cls}" >${famMark(cls)}${famCode(f)}${famSr(cls)}</b>`).join(''); }
-function aiTo(d) {
-  if (d.to) return aiChips(d.to);
-  if (d.toOwn) return `<span class="ai-own">${ic('car', 14)}own car${d.toOwn !== 'affiliate' ? ` · ${esc(d.toOwn)}` : ''}</span>`;
-  return `<span class="ai-own">${ic('user', 14)}${esc(d.toDriver)}</span>`;
+// The title with its codes as chips, in the colour they have on the grid: purple breaks its van, amber is only late.
+function aiTitle(d) {
+  if (!d.from) return esc(d.head || d.title);
+  const from = aiChips(d.from, d.kind === 'driver' ? '' : d.id.startsWith('van-') ? 'breaks' : 'late'), many = d.from.length > 1;
+  if (d.to) return `${from} ${many ? 'ride' : 'rides'} with ${aiChips(d.to)}`;
+  if (d.toOwn) return `${from} ${many ? 'need' : 'needs'} a new ride`;
+  return `${esc(d.toDriver)} takes ${from}`;
 }
 function aiCardHTML(d) {
   const why = !!S.aiWhy[d.id], pv = S.aiPv === d.id;
@@ -3524,16 +3649,14 @@ function aiCardHTML(d) {
   // the families leave, and the one they join.
   const [fromId, toId] = d.arrows ? d.arrows[0] : [d.touch[0], null], confOf = id => (d.codes && d.codes[id]) || codeOf(findRide(id));
   const confs = `Conf: ${confOf(fromId)}${toId ? ` → ${confOf(toId)}` : ''}`;
-  const move = `<div class="ai-move"><span class="ai-res">${d.from ? aiChips(d.from, d.kind === 'driver' ? '' : 'breaks') : `<span class="ai-own">${esc(rideSaid(findRide(d.touch[0])).replace(/’s ride$/, ''))}</span>`}</span><span class="ai-arrow" aria-label="to">→</span><span class="ai-res">${aiTo(d)}</span></div>`;
   const tell = aiTell(d);
-  const meta = `<p class="ai-meta">${esc(d.cost)}</p>`;
-  const body = `${move}<p class="ai-story">${esc(d.story)}</p>${meta}`;
+  const body = `<p class="ai-story">${esc(d.story).replaceAll(' + ', '\u00a0+\u00a0')}</p>`;
   const details = why ? `<div class="why"><ul>${[...d.why, confs].map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''; // the reasons; who hears about it is on the card itself
   // Before Approve, the card names everyone it texts. Nobody hears about anything until then.
   const sends = tell.length ? `<p class="ai-tell">${ic('sms', 14)}<span>Approve texts ${andList(tell.map(x => `<b>${esc(x.name)}</b>`))}.</span></p>` : '';
   const hintAt = !pv && S.aiHint?.id === d.id ? performance.now() - S.aiHint.at : HINT_MS; // a redraw mid-glow carries on
-  return `<div class="ai lead ${pv ? 'pv' : ''} ${pv && S.pvIn ? 'in' : ''} ${hintAt < HINT_MS ? 'hint' : ''}" data-aicard="${d.id}" style="--hd:${-Math.round(hintAt < HINT_MS ? hintAt : 0)}ms"><article class="ai-card x v2" tabindex="-1" aria-label="${esc(d.title)}">
-    <div class="prob"><span class="t">${esc(d.title)}</span><span class="actby">act by</span><span class="tnum">${d.actBy}</span></div>
+  return `<div class="ai lead ${pv ? 'pv' : ''} ${pv && S.pvIn ? 'in' : ''} ${hintAt < HINT_MS ? 'hint' : ''}" data-aicard="${d.id}" style="--hd:${-Math.round(hintAt < HINT_MS ? hintAt : 0)}ms"><article class="ai-card x v2" tabindex="-1" aria-label="${esc(d.head || d.title)}">
+    <div class="prob"><span class="t">${aiTitle(d)}</span><span class="actby">act by <b class="tnum">${d.actBy}</b></span></div>
     ${body}${details}
     ${pv ? `<p class="ai-pv">${ic('spark', 13)}<span>Showing on the grid. Nothing changes until you approve. Click the card to hide it.</span></p>` : `<p class="ai-pv off">${ic('spark', 13)}<span>Click the card to see it on the grid.</span></p>`}
     ${sends}
@@ -3543,16 +3666,20 @@ function aiCardHTML(d) {
   </article></div>`;
 }
 const aiCompact = d => `<div class="ai" data-aicard="${d.id}"><button class="ai-card c v2" data-a="ai-open" data-v="${d.id}">
-    <span class="prob"><span class="t">${esc(d.title)}</span><span class="tnum">${d.actBy}</span></span>
+    <span class="prob"><span class="t">${esc(d.head || d.title)}</span><span class="tnum">${d.actBy}</span></span>
     <span class="fixline">${ic('spark', 13)}<span>${esc(d.story)}</span></span></button></div>`;
 function aiRailHTML() {
   const list = aiDecisions(), open = list.find(d => d.id === S.aiOpen) ? S.aiOpen : null;
-  const cards = list.length ? `<div class="cards">${list.map(d => d.id === open ? aiCardHTML(d) : aiCompact(d)).join('')}</div>` : '<p class="muted">All clear. New problems show up here with a suggested fix.</p>';
+  const cards = list.length ? `<div class="cards">${list.map(d => d.id === open ? aiCardHTML(d) : aiCompact(d)).join('')}</div>`
+    : S.aiDeclined.size ? '<p class="muted">Nothing else to decide. What you declined still needs a fix by hand.</p>' // declining isn't fixing, so it isn't "all clear"
+    : '<p class="muted">All clear. New problems show up here with a suggested fix.</p>';
   const gates = aiGate().map(({ code, f, hit, T }) => `<div class="gate-card"><div class="gate-h"><b class="num">${code}</b><span class="spacer"></span><span class="gate-d">+${f.late} min, at the gate</span></div>
-    <p>${hit ? `If it leaves like that, ${esc(codesShort(hit.B))} would make ${esc(famCode(hit.first) || hit.first[0])} wait ${hit.sp.wait} min. Ready once it takes off: ${esc(T ? `${codesShort(hit.B)} ride with ${codesShort(T.t.fam)} (${T.pax} of ${T.seats} seats)` : `${codesShort(hit.B)} get their own car`)}.` : 'Nothing breaks even if it leaves this late.'} Nothing changes until it takes off.</p></div>`).join('');
+    <p>${hit ? `If it leaves like that, ${esc(codesShort(hit.B))} would make ${esc(famCode(hit.first) || hit.first[0])} wait ${hit.sp.wait} min. Ready once it takes off: ${esc(T ? `${codesShort(hit.B)} ride with ${codesShort(T.t.fam)} (${T.pax} of ${T.seats} seats)` : `a new ride for ${codesShort(hit.B)}`)}.` : 'Nothing breaks even if it leaves this late.'} Nothing changes until it takes off.</p></div>`).join('');
+  const waits = aiWaiting().map(r => `<div class="gate-card"><div class="gate-h"><b>${esc(r.party)}</b></div><p>Asked for the new flight. ${esc(r.driver)} is holding.</p></div>`).join('');
   const heads = aiHeads().map(r => `<div class="ai"><div class="ai-card h">${ic('spark', 16)}<p>${esc(`${r.driver} is about ${drvLate(r)} min late for ${rideSaid(r)}, after ${r.lateWhy}. ${promised(r) ? `That’s ${S.cfg.promise - drvLate(r)} min before our on-time promise makes the ride free, so keep an eye on it.` : `That’s inside the ${S.cfg.limit} min limit, so nothing to change.`}`)}</p></div></div>`).join('');
   const declined = S.aiDeclined.size ? `<p class="ai-declined">${S.aiDeclined.size} declined<button class="btn ghost sm" data-a="ai-undecline">Show again</button></p>` : '';
   return `<section class="sec"><div class="sec-t big" tabindex="-1"><b>Decisions</b><span class="cnt">${list.length}</span></div>${cards}${declined}</section>
+    ${waits ? `<section class="sec"><div class="sec-t">${ic('hourglass', 15)}<b>Waiting for a reply</b></div>${waits}</section>` : ''}
     ${gates ? `<section class="sec"><div class="sec-t">${ic('clock', 15)}<b>Waiting for takeoff</b></div>${gates}</section>` : ''}
     ${heads ? `<section class="sec"><div class="sec-t">${ic('bulb', 15)}<b>Heads-up</b></div><div class="cards">${heads}</div></section>` : ''}
     ${handRailHTML(true)}`;
@@ -3786,7 +3913,7 @@ const S = {
   collapsed: {},
   // Settings, modeled on Limo Anywhere's Company Preferences, Grid Setup, System Mapping and Scheduled Messaging.
   cfg: {
-    limit: 25, showLocal: false, compact: false, mapApp: 'Google Maps', rowColor: 'chip',
+    limit: 25, share: true, showLocal: false, compact: false, mapApp: 'Google Maps', rowColor: 'chip',
     flagMg: true, flagChild: true, flagLast: true, lastHours: '4', flagDue: false, flagRejected: true,
     waitTakeoff: true, conflicts: true, minGap: '30', dayStart: '04:00',
     track: true, movePickup: true, readyDom: '45', readyIntl: '60', readyBfi: '10',
@@ -3852,7 +3979,7 @@ function buildHeader() {
       <button class="nav-item" data-a="view" data-v="grid">Grid</button>
       <button class="nav-item" data-a="view" data-v="timeline">Timeline</button>
       <button class="nav-item" data-a="view" data-v="map">Map</button>
-      <button class="nav-item" data-a="view" data-v="sms" title="Inbox: Gmail requests and SMS">Inbox<span class="nav-src" id="inboxCount" hidden></span></button>
+      <button class="nav-item" data-a="view" data-v="sms" title="Inbox: Gmail requests and SMS">Inbox<span class="nav-n num" id="inboxCount" hidden></span></button>
       <button class="nav-item" data-a="view" data-v="requests">Requests<span class="nav-n num" id="rqCount" hidden></span></button>
       <button class="nav-item" data-menu="office" aria-haspopup="true" aria-expanded="false">Office</button>
     </nav>
@@ -4016,24 +4143,25 @@ const MEGA = {
       <div class="mm-main">
         <div class="help-col mm-item" style="--i:0"><h4>Flight colors</h4><div class="legend">
           ${sample('ontime', 'On time', '14:40', 'ontime')}<p>Landed or flying on schedule.</p>
-          ${sample('delayed', 'Delayed', '14:05', 'delayed')}<p>Late, but every ride still works.</p>
-          ${sample('breaks', 'Breaks van', '14:10', 'breaks')}<p>Late enough that a shared van breaks. It becomes a decision.</p>
-          ${sample('cancelled', 'Cancelled', '15:00', 'cancelled')}<p>No swap fixes it. Ask for the new flight.</p>
+          ${sample('delayed', 'Delayed', '14:05', 'delayed')}<p>Late. If that breaks a ride, the ride turns purple.</p>
+          ${sample('cancelled', 'Canceled', '15:00', 'cancelled')}<p>The flight isn’t coming. The assistant asks for the new one.</p>
+          ${sample('diverted', 'Going to Portland')}<p>Landing in another city. The assistant asks what’s next.</p>
         </div></div>
         <div class="help-col mm-item" style="--i:1"><h4>Driver status</h4><div class="legend">
           ${[['assigned', 'Driver and car are set.'], ['ontheway', 'Driver is heading to the pickup, on time.'], ['arrived', 'Driver is at the pickup, waiting.'], ['customerin', 'Passenger is in the car. The ride is underway.'], ['done', 'Finished and closed.']].map(([k, t]) => `<span class="k"><span class="rs ${k}">${chipInner(k)}</span></span><p>${t}</p>`).join('')}
           <span class="k"><span class="rs assigned late">${chipInner('assigned')}<b class="lt">+12</b></span></span><p>The driver is running a little late. The passenger’s wait stays inside the limit.</p>
-          <span class="k"><span class="rs latebad">${ic('alert', 12)}<span>Late <b class="lt">30</b> min</span></span></span><p>The passenger would wait past the limit. Act now.</p>
+          <span class="k"><span class="rs latebad">${ic('alert', 12)}<span>Late <b class="lt">30</b> min</span></span></span><p>The passenger would wait past the limit. The assistant has a fix.</p>
+          <span class="k"><span class="rs hold">${ic('hourglass', 12)}<span>On hold</span></span></span><p>The flight isn’t coming. The driver waits for the new one.</p>
         </div></div>
         <div class="help-col mm-item" style="--i:2"><h4>Words on the board</h4><div class="terms">
           <div><b>Decisions</b><span>A problem the tool can’t settle alone. Each one comes with a suggested fix.</span></div>
           <div><b>Waiting for takeoff</b><span>The airline announced a delay, but the plane hasn’t taken off. The tool waits for takeoff, because the time can still change.</span></div>
-          <div><b>Family codes</b><span>3C is the third family in Group 3 of a company group. Red means the family breaks its van; amber means its flight runs late while others in the van fly another flight.</span></div>
+          <div><b>Family codes</b><span>3C is the third family in Group 3 of a company group. Purple means the family breaks its van; amber means its flight runs late while others in the van fly another flight.</span></div>
           <div><b>The glow</b><span>A plan on the grid that isn’t saved yet. Approve saves it; Escape puts it back.</span></div>
           <div><b>Free at 15</b><span>A private ride becomes free when the driver is 15 min late: our on-time promise.</span></div>
           <div><b>Heads-up</b><span>Worth knowing. No action needed.</span></div>
           <div><b>Inbox</b><span>Email and texts in one place. For each request the assistant finds the ride, prepares the change and drafts the reply. Nothing goes out until you approve.</span></div>
-          <div><b>Shared van</b><span>The bracket joins parties riding together. Red means the plan broke.</span></div>
+          <div><b>Shared van</b><span>The bracket joins parties riding together. Purple means the plan broke.</span></div>
         </div></div>
       </div>
       <div class="mm-side">
@@ -4157,7 +4285,7 @@ function renderCtx() {
 
 // ---------- Grid columns (Settings → Grid columns, like Grid Setup in Limo Anywhere) ----------
 const COLS = {
-  pickup: { label: 'PU time', w: '64px', lock: true, desc: 'Pickup time, in Seattle time. For a flight, it’s when the party reaches the curb, not when the plane lands.', cell: r => `<span class="pickup num">${fmt(r.pickup)}</span>` },
+  pickup: { label: 'PU time', w: '64px', lock: true, desc: 'Pickup time, in Seattle time. For a flight, it’s when the party reaches the curb, not when the plane lands.', cell: r => r.pvFlight ? `<span class="drv-swap num ${S.pvIn ? 'in' : ''}"><s>${fmt(r.pickup)}</s><span class="sr"> changes to </span><b class="ai-t">${fmt(r.pvFlight.pickup)}</b></span>` : `<span class="pickup num">${fmt(r.pickup)}</span>` },
   status: { label: 'Driver status', w: '100px', desc: 'Where the driver is on this ride. Flight status sits next to the flight, so the two never mix.', cell: r => isDraft(r) ? `<span class="draft-tag">${ic('spark', 12)}<span>Not booked yet</span></span>` : chipHTML(r) },
   party: { label: 'Party', w: 'minmax(140px, 240px)', tw: 'minmax(130px, 240px)', lock: true, desc: 'Who rides, with flags and late notes.', cell: (r, o) => partyHTML(r, o) },
   pax: { label: 'Pax', w: '64px', desc: 'Number of passengers. Open the ride to see each family.', cls: 'c-pax', cell: r => `${ic('users', 14)}<span${r.pax > seatsOf(r) ? ` class="over" title="${r.pax} people, ${seatsOf(r)} seats in the ${esc(carKind(r))}"` : ''}>${r.pax}</span>${r.bags == null ? '' : `<span class="gap"></span>${ic('bag', 14)}<span>${r.bags}</span>`}` },
@@ -4167,7 +4295,7 @@ const COLS = {
   vehicle: { label: 'Vehicle', w: '66px', desc: 'What the passenger booked. Open the ride to see the driver’s actual car.', cell: r => carTooSmall(r)
     ? `<span class="veh-bad" title="${esc(smallNote(r))}">${ic('alert', 12)}<span class="trunc">${esc(r.vehicle)}</span><span class="sr">, car too small</span></span>`
     : `<span class="trunc" title="${esc(r.vehicle)}">${esc(r.vehicle)}</span>` },
-  driver: { label: 'Driver', w: '56px', desc: 'In-house driver, or the affiliate on a farm-out.', cell: r => r.driver ? `<span class="trunc ${aiGlowDriver(r) ? 'ai-t' : ''}" ${r.aff ? `title="${esc(AFF_NAMES[r.driver] || r.driver)} (affiliate)"` : ''}>${esc(r.driver)}</span>` : '<span class="muted" title="No driver yet">—</span>' },
+  driver: { label: 'Driver', w: '56px', desc: 'In-house driver, or the affiliate on a farm-out.', cell: r => pvDriver(r) ? `<span class="drv-swap ${S.pvIn ? 'in' : ''}"><s>${esc(r.driver || 'No driver')}</s><span class="sr"> changes to </span><b class="ai-t">${esc(pvDriver(r))}</b></span>` : r.driver ? `<span class="trunc ${aiGlowDriver(r) ? 'ai-t' : ''}" ${r.aff ? `title="${esc(AFF_NAMES[r.driver] || r.driver)} (affiliate)"` : ''}>${esc(r.driver)}</span>` : '<span class="muted" title="No driver yet">—</span>' },
   conf: { label: 'Conf', w: '60px', desc: 'Confirmation code: the passenger’s initials and a number. Customers, drivers and affiliates all go by it. Hover for the Limo Anywhere record.', cell: r => `<span class="num conf ${aiGlowConf(r) ? 'ai-t' : ''}" title="Limo Anywhere record #${r.conf}">${esc(codeOf(r))}</span>` },
   service: { label: 'Service type', w: '110px', desc: 'From airport, To airport, Point-to-point, Cruise transfer or Wine tour.', cell: r => `<span class="trunc t3">${r.service}</span>` },
   spot: { label: 'Spot time', w: '64px', desc: 'When the driver should be on location.', cell: r => `<span class="num t2">${fmt(r.spot)}</span>` },
@@ -4308,9 +4436,11 @@ function visibleRides(o = {}) {
   return list.sort((a, b) => { const ka = key(a), kb = key(b); return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2]; });
 }
 
-const RS = { assigned: ['Assigned', 'rs_assigned'], ontheway: ['En route', 'rs_ontheway'], arrived: ['Arrived', 'rs_arrived'], customerin: ['Picked up', 'rs_customerin'], done: ['Done', 'rs_done'], noshow: ['No show', 'rs_noshow'], cancelled: ['Cancelled', 'rs_cancelled'], quote: ['Quote', 'rs_quote'] };
+const RS = { assigned: ['Assigned', 'rs_assigned'], ontheway: ['En route', 'rs_ontheway'], arrived: ['Arrived', 'rs_arrived'], customerin: ['Picked up', 'rs_customerin'], done: ['Done', 'rs_done'], noshow: ['No show', 'rs_noshow'], cancelled: ['Canceled', 'rs_cancelled'], quote: ['Quote', 'rs_quote'] };
 const RS_ORDER = ['assigned', 'ontheway', 'arrived', 'customerin', 'done'];
 const rsName = k => (S.statusNames && S.statusNames[k]) || RS[k][0];
+// The status chip of a ride: on hold while we wait for the passenger's new flight, else where its driver is.
+const rsChip = r => r.hold ? `<span class="rs hold">${ic('hourglass', 12)}<span>On hold</span></span>` : `<span class="rs ${r.ride}">${chipInner(r.ride)}</span>`;
 const chipInner = k => `${ic(RS[k][1], 12)}<span>${esc(rsName(k))}</span>`;
 // Minutes the driver is running late, from the ride's late note ("~12 min late"). Only counts until the driver arrives.
 const drvLate = r => r.late && (r.ride === 'assigned' || r.ride === 'ontheway') ? parseInt((String(r.late).match(/\d+/) || ['0'])[0], 10) : 0;
@@ -4338,6 +4468,7 @@ const smallNote = r => `${r.driver}’s ${carWord(DRIVERS[r.driver])} is smaller
 // Everything a row otherwise says only in hover text, as sentences: for keyboard users in the quick view, and read aloud.
 function rowWhy(r) {
   const out = [lateNote(r), carTooSmall(r) ? smallNote(r) : ''];
+  if (r.hold) out.push(`On hold: we asked ${firstOf(r.party)} for the new flight.`);
   if (S.cfg.flagMg && r.mg) out.push(`Meet & greet sign: ${r.sign}.`);
   if (S.cfg.flagChild && r.child) out.push(`Child seat ×${r.child}.`);
   if (S.cfg.flagLast && lastMinute(r)) out.push(`Booked at ${r.lastMin}, less than ${S.cfg.lastHours} hours before pickup.`);
@@ -4353,7 +4484,7 @@ function rowSaid(r) {
   const fam = f => `${famCode(f)}${famGone(f, r) ? ' moves out if you approve' : famState(f, r) === 'breaks' ? ' breaks the van' : famState(f, r) === 'late' ? ' flight late' : ''}`;
   const from = p.code ? `${r.flight}${r.lands && r.lands !== '—' ? `, lands ${r.lands}` : ''}${r.fsLabel ? `, ${r.fsLabel}` : ''}` : p.name;
   return [
-    `${fmt(r.pickup)}, ${codeOf(r)}, ${isDraft(r) ? 'new ride, not booked yet' : rsName(r.ride)}`,
+    `${fmt(r.pickup)}, ${codeOf(r)}, ${isDraft(r) ? 'new ride, not booked yet' : r.hold ? 'on hold' : rsName(r.ride)}`,
     `${coded ? `Families ${r.fam.map(fam).join(', ')}` : r.party}, ${r.pax} ${r.pax === 1 ? 'person' : 'people'}`,
     `From ${from}, to ${d.code ? r.dflight || 'the airport' : d.name}`,
     `${r.vehicle}, ${r.driver && r.driver !== '—' ? `driver ${r.driver}` : 'no driver yet'}`,
@@ -4363,8 +4494,9 @@ function rowSaid(r) {
 }
 function chipHTML(r) {
   const late = drvLate(r), bad = lateBad(r);
-  const cls = `rs ${r.ride}${late ? (bad ? ' latebad' : ' late') : ''}`;
-  const inner = !late ? chipInner(r.ride) : bad ? `${ic('alert', 12)}<span>Late <b class="lt">${late}</b> min</span>`
+  const held = r.pvHold || r.hold;
+  const cls = held ? `rs hold ${r.pvHold ? 'pv' : ''}` : `rs ${r.ride}${late ? (bad ? ' latebad' : ' late') : ''}`;
+  const inner = held ? `${ic('hourglass', 12)}<span>On hold</span>` : !late ? chipInner(r.ride) : bad ? `${ic('alert', 12)}<span>Late <b class="lt">${late}</b> min</span>`
     : `${ic(RS[r.ride][1], 12)}<span>${esc(rsName(r.ride))}</span><b class="lt">+${late}</b>`;
   const note = late ? `${lateNote(r)} ` : '';
   // Not a tab stop of its own: the row is one stop, and its menu (Shift+F10) has Change status.
@@ -4378,8 +4510,9 @@ function fsHTML(r) {
     // On time in the air: the green plane says it all.
     case 'inair': return r.fsLabel === 'In the air' ? `<span class="fs inair" title="In the air, on time">${ic('plane', 18)}<span class="sr">In the air, on time</span></span>` : `<span class="fs inair">${ic('plane', 18)}${label}</span>`;
     case 'delayed': return `<span class="fs delayed" title="In the air">${ic('plane', 18)}${label}</span>`;
-    case 'breaks': return `<span class="fs breaks">${ic('alert', 18)}${label}</span>`;
+    case 'breaks': return `<span class="fs breaks" title="In the air">${ic('plane', 18)}${label}</span>`; // late is amber; the family that breaks the van is the purple one
     case 'cancelled': return `<span class="fs cancelled">${ic('xcircle', 18)}${label}</span>`;
+    case 'diverted': return `<span class="fs diverted">${ic('route', 18)}${label}</span>`;
     case 'sched': return `<span class="fs sched">${ic('clock', 18)}${label}</span>`;
     case 'gate': return `<span class="fs gate" title="Still at the gate">${ic('clock', 18)}${label}</span>`;
     default: return '<span class="fs none" title="No flight on this ride">—</span>';
@@ -4397,6 +4530,7 @@ const placeHTML = key => { const d = placeDetail(key); return `<span class="plac
 function puHTML(r) {
   const p = PL[r.pu];
   if (!p.code) return placeHTML(r.pu);
+  if (r.pvFlight) return `<span class="drv-swap num ${S.pvIn ? 'in' : ''}"><s>${esc(r.flight)}</s><span class="sr"> changes to </span><b class="ai-t">${esc(r.pvFlight.flight)}</b></span><span class="fl">${landHTML(r.pvFlight)}${fsHTML(r.pvFlight)}</span>`;
   return `<span class="flight num">${esc(r.flight)}</span>${r.city ? `<span class="city trunc">${esc(r.city)}</span>` : ''}<span class="fl">${landHTML(r)}${fsHTML(r)}</span>`;
 }
 function doHTML(r) {
@@ -4405,7 +4539,7 @@ function doHTML(r) {
 }
 const locTitle = key => { const p = PL[key]; return esc(p.addr.startsWith(p.name) ? p.addr : `${p.name}, ${p.addr}`); }; // a place named by its street says it once
 const lastMinute = r => r.lastMin && r.pickup - tm(r.lastMin) < Number(S.cfg.lastHours) * 60;
-// Red: this family breaks the van. Amber: its flight is late while others in the car fly something else
+// Purple: this family breaks the van. Amber: its flight is late while others in the car fly something else
 // (with one flight, the flight column already says it). Otherwise quiet.
 function famState(f, r) {
   if (r.broken && (r.breakers || [r.lastFam]).includes(f[0])) return 'breaks';
@@ -4464,7 +4598,7 @@ function partyHTML(r, o) {
   const mq = mailFor(r.id);
   if (mq) f.push(`<span title="Email from ${esc(mq.from)}: ${esc(mq.fix())}">${ic('mail', 14)}</span>`);
   const tail = `${promiseHTML(r)}${f.length ? `<span class="flags">${f.join('')}</span>` : ''}${o.open && r.late ? `<span class="late">${esc(r.late)}</span>` : ''}`;
-  // Lumora families show by code (3A, 3B, 3C). Red is the family that breaks the van; amber is a late flight.
+  // Lumora families show by code (3A, 3B, 3C). Purple is the family that breaks the van; amber is a late flight.
   if (r.fam && r.fam.every(famCode)) return `<span class="fcodes" title="${esc(r.fam.map(x => `${famCode(x)} · ${x[0]} · ${x[1]} pax · ${x[2]}`).join('\n'))}">${famChips(r)}</span>${tail}`;
   const fam = r.fam && r.fam.length > 1 ? `<span class="fam" title="${esc(r.fam.map(x => `${x[0]} · ${x[1]} pax · ${x[2]}`).join('\n'))}">+${r.fam.length - 1} ${r.fam.length === 2 ? 'family' : 'families'}</span>` : '';
   return `<span class="party trunc" title="${esc(r.party)}">${esc(r.party)}</span>${fam}${tail}`;
@@ -4492,13 +4626,15 @@ function pvRow(r) {
   const now = r.hidden ? [] : r.fam || [], had = was.fam || [];
   const came = now.filter(f => !had.some(x => x[0] === f[0])), gone = had.filter(f => !now.some(x => x[0] === f[0]));
   const note = pvSaid(r, was, came, gone);
-  return note ? Object.assign(structuredClone(was), { fam: was.fam && had.concat(came), pvGone: gone.map(f => f[0]), pvNote: note }) : null;
+  return note ? Object.assign(structuredClone(was), { fam: was.fam && had.concat(came), pvGone: gone.map(f => f[0]), pvNote: note, pvHold: !!r.hold && !was.hold, pvFlight: was.hold && !r.hold ? { pickup: r.pickup, flight: r.flight, lands: r.lands, landsKind: r.landsKind, fs: r.fs, fsLabel: r.fsLabel } : null }) : null;
 }
-// "3C gets their own car, KR 37 · pickup 10:56, not 12:05"
+// "New ride for 3C, KR 37 · pickup 10:56, not 12:05"
 function pvSaid(r, was, came, gone) {
+  if (r.hold && !was.hold) return `on hold until ${firstOf(r.party)} answers`;
   const bits = [], dest = new Map();
+  if (was.hold && !r.hold) bits.push(`flies ${r.flight}, not ${was.flight}`);
   for (const f of gone) { const to = LIVE.find(x => !x.hidden && x.fam && x.fam.some(y => y[0] === f[0])); if (to) dest.set(to, (dest.get(to) || []).concat([f])); }
-  for (const [to, fs] of dest) bits.push(isDraft(to) ? `${codesShort(fs)} ${fs.length > 1 ? 'get' : 'gets'} their own car, ${cf(to)}` : `${codesShort(fs)} ${fs.length > 1 ? 'move' : 'moves'} to ${cf(to)}`);
+  for (const [to, fs] of dest) bits.push(isDraft(to) ? `New ride for ${codesShort(fs)}, ${cf(to)}` : `${codesShort(fs)} ${fs.length > 1 ? 'move' : 'moves'} to ${cf(to)}`);
   if (r.hidden) return bits.concat(DRIVERS[was.driver] ? `${was.driver} is free` : []).join(' · ');
   if (came.length) bits.push(`${codesShort(came)} ${came.length > 1 ? 'join' : 'joins'}: ${r.pax} of ${seatsOf(r)} seats`);
   // Say who leaves at the new time, so it can't be read as the time of the ride the families move to.
@@ -4870,7 +5006,7 @@ const SETS = {
       ['DRP', 'Dropped off', null, 'Completing', 'The driver closes out wait time and extras.'],
       ['DON', null, 'done', 'Completed', 'The receipt goes out.'],
     ];
-    const out = [['NSH', 'No show', 'The passenger never came out. Billed in full.', 'noshow'], ['LCX', 'Late cancel', 'Cancelled inside the free window. Billed per policy.'], ['CNX', 'Cancelled', 'Cancelled in time. No charge.', 'cancelled']];
+    const out = [['NSH', 'No show', 'The passenger never came out. Billed in full.', 'noshow'], ['LCX', 'Late cancel', 'Canceled inside the free window. Billed per policy.'], ['CNX', 'Canceled', 'Canceled in time. No charge.', 'cancelled']];
     const other = name => `<span class="rs other">${ic('rs_assigned', 12)}<span>${name}</span></span>`;
     const rows = ['<tr class="grp"><td colspan="5">Ride flow</td></tr>'].concat(flow.map(([code, name, key, step, what]) => `<tr>
       <td class="code">${code}</td>
@@ -4892,10 +5028,18 @@ const SETS = {
       srow(fl('user', 'Driver turned the job down'), 'The driver’s name turns red when they decline in the driver app.', switchCtl('flagRejected', '', 'Driver declined flag')));
   },
   rules() {
-    return card('Shared vans', 'When parties ride together, the van waits for the last one.',
-      srow('Wait limit', 'The longest one party may wait for another before the van becomes a decision.', segCtl('limit', [[20, '20 min'], [25, '25 min'], [30, '30 min']], 'Wait limit')) +
-      srow('Wait for takeoff before suggesting a fix', 'A delay announced at the gate can still change. Until takeoff it sits under Delayed at the gate.', switchCtl('waitTakeoff', '', 'Wait for takeoff'))) +
-      card('On-time promise', 'Private rides only. Account groups like Lumora follow the shared van wait limit.',
+    const always = '<span class="rule-set">Always</span>';
+    return card('Every ride', 'The general rules. They hold for everyone, unless their company has a playbook.',
+      srow('A private car is never shared', 'Not even for one passenger, on the same flight, to the same place.', always) +
+      srow('When a flight is late, only the driver changes', 'The passenger keeps a car of their own. The assistant finds a driver who can make it.', always) +
+      srow('The car is never smaller than booked', 'A bigger one is fine.', always) +
+      srow('When a flight is canceled or sent to another city, ask first', 'The assistant asks the passenger for the new flight, and tells the driver to hold.', always) +
+      srow('Wait for takeoff before suggesting a fix', 'A delay announced at the gate can still change. Until takeoff it sits under Waiting for takeoff.', switchCtl('waitTakeoff', '', 'Wait for takeoff'))) +
+      card('Lumora’s playbook', 'Lumora agreed that its people can ride together. These rules are for its rides only.',
+        srow('Colleagues can share a car', 'From the same airport to the same place. When this is off, the assistant stops combining their rides.', switchCtl('share', '', 'Lumora colleagues can share a car')) +
+        srow('Wait limit', 'The longest one party may wait for another before the van becomes a decision.', segCtl('limit', [[20, '20 min'], [25, '25 min'], [30, '30 min']], 'Wait limit')) +
+        srow('A family is never split', 'Everyone in it rides in the same car.', always)) +
+      card('On-time promise', 'Private rides only. Lumora’s rides follow its own wait limit.',
         srow('Our chauffeur late means a free ride', 'Close-out charges nothing, and the assistant treats a driver heading there as urgent.', switchCtl('promiseOn', '', 'On-time promise')) +
         srow('Free once we’re this late', 'Counted from the pickup time.', segCtl('promise', [[10, '10 min'], [15, '15 min'], [20, '20 min']], 'Free once we’re this late'))) +
       card('Conflicts', '',
@@ -5051,6 +5195,7 @@ const fsFull = r => ({ inair: 'In the air, on time', delayed: `${r.fsLabel} · i
 function pickupWhy(r) {
   if (!r.flight || PL[r.pu].code == null) return `Pickup at ${PL[r.pu].name === 'Home' ? 'the passenger’s home' : PL[r.pu].name} at ${fmt(r.pickup)}.`;
   const f = FLIGHTS[r.flight];
+  if (offFlight(r)) return `Planned for ${r.flight}, which ${f.off === 'cancelled' ? 'is canceled' : `is going to ${f.off}`}. The time changes once ${firstOf(r.party)} sends the new flight.`;
   if (!r.readyMin) return `${r.flight} lands at ${r.lands}. Pickup is ${fmt(r.pickup)}.`;
   if (f && f.gate) return `Planned for ${r.flight}’s scheduled landing at ${fmt(schedOf(r.flight))}. It’s delayed ${lateText(f.late)} at the gate, so the pickup moves once the plane takes off.`;
   if (r.fam && r.fam.length > 1) return `${r.lastFam}’s family is the last to reach the curb: they land at ${fmt(r.landT)}, and ${r.readyWhy.charAt(0).toLowerCase() + r.readyWhy.slice(1)}. The van picks everyone up ${r.readyMin} min after that landing, at ${fmt(r.pickup)}.`;
@@ -5118,7 +5263,7 @@ const carLabel = car => FLEET[car]?.model ? `${car} · ${FLEET[car].model}` : ca
 function driverFit(d, r) {
   const fit = carFit(DRIVERS[d], r);
   if (fit === 'small') return { small: true, label: `${carWord(DRIVERS[d])} too small` };
-  const rs = LIVE.filter(x => x.driver === d && x.id !== r.id && !x.hidden && !x.quote && !isClosed(x)).sort((a, b) => a.pickup - b.pickup);
+  const rs = LIVE.filter(x => x.driver === d && x.id !== r.id && !x.hidden && !x.quote && !x.hold && !isClosed(x)).sort((a, b) => a.pickup - b.pickup);
   const prev = rs.filter(x => x.pickup <= r.pickup).pop(), next = rs.find(x => x.pickup > r.pickup);
   const lateIn = prev ? prev.pickup + legMin(prev.pu, prev.do) + 10 + legMin(prev.do, r.pu) - r.pickup : 0;
   const lateOut = next ? r.pickup + legMin(r.pu, r.do) + 10 + legMin(r.do, next.pu) - next.pickup : 0;
@@ -6503,7 +6648,7 @@ function rqMsgHTML(q) {
     const conf = st.status === 'accepted' ? confirmText(Object.assign(rqDraft(q), {})).replace(/Confirmation [A-Z]{2} \d+/, `Confirmation ${st.conf}`) : '';
     if (st.status === 'declined') return `<section class="rq-card"><h3>Declined</h3><p class="muted">${esc(st.reason)}${st.declineMsg ? `. You told them: “${esc(st.declineMsg)}”` : '. No message was sent.'}</p></section>`;
     if (st.declining) return `<section class="rq-card" id="rqDecline"><h3>Decline this booking</h3>
-        <div class="ed-2">${fld('Reason', pick('data-rq', 'reason', ['No cars that day', 'Outside our service area', 'Too short notice', 'The customer cancelled', 'Something else'].map(x => [x, x]), st.reason, 'Reason'))}</div>
+        <div class="ed-2">${fld('Reason', pick('data-rq', 'reason', ['No cars that day', 'Outside our service area', 'Too short notice', 'The customer canceled', 'Something else'].map(x => [x, x]), st.reason, 'Reason'))}</div>
         ${fld('Message to the customer <span class="muted">· optional, sent by email</span>', `<textarea class="inp ta" data-rq="declineMsg" placeholder="Sorry, we’re fully booked on ${dayLabel(q.date)}…">${esc(st.declineMsg)}</textarea>`)}
       </section>`;
     return `<section class="rq-card"><h3>${st.status === 'accepted' ? 'Confirmation' : 'Note for the confirmation'}</h3>
@@ -6579,7 +6724,7 @@ function rqInput(t) {
 }
 
 // ---------- Driver timeline ----------
-// Limo Anywhere's Graph tab, rebuilt: one row per driver, rides as blocks from pickup to drop-off. Overlaps turn red,
+// Limo Anywhere's Graph tab, rebuilt: one row per driver, rides as blocks from pickup to drop-off. Overlaps turn purple,
 // tight turnarounds amber, and the open decision's suggested moves show as violet ghosts in the drivers' rows.
 // Pickup times belong to the customer, so a drag only changes who drives: drop a ride on another driver's row.
 S.tl = { zoom: 'close', scrolled: null };
@@ -6630,7 +6775,7 @@ function tlCheck(r, to) {
   else if (fit === 'upgrade') { car = DRIVERS[to]; note = `a free upgrade to ${carWord(DRIVERS[to])}`; }
   else if (pool) { car = pool; note = `in the shared ${pool}`; }
   else return { ok: false, why: `${to} drives a ${carWord(DRIVERS[to])}, smaller than the ${want.name} this ride is booked for. The bags won’t fit.` };
-  const s = rideSpan(r), clash = tlRides().find(x => x !== r && tlRowOf(x) === to && x.ride !== 'cancelled' && x.ride !== 'noshow' && rideSpan(x).start < s.end && rideSpan(x).end > s.start);
+  const s = rideSpan(r), clash = tlRides().find(x => x !== r && tlRowOf(x) === to && !x.hold && x.ride !== 'cancelled' && x.ride !== 'noshow' && rideSpan(x).start < s.end && rideSpan(x).end > s.start);
   return { ok: true, car, note, clash };
 }
 function tlReassign(r, to) {
@@ -6655,8 +6800,8 @@ function tlBlockHTML(it, x0, ppm, o) {
   const { r, s, lane } = it, left = (s.start - x0) * ppm, w = Math.max(18, (s.end - s.start) * ppm - 2);
   const p = PL[r.pu], d = PL[r.do], short = k => PL[k].code || PL[k].name.replace(/^(The|Hotel) /, '');
   const route = `${p.code ? (r.flight || p.code) : short(r.pu)} → ${d.code ? (r.dflight || d.code) : short(r.do)}`;
-  const cls = ['tl-b', `st-${r.ride}`, !isOpen(r) && 'fixed', o.sel.has(r.id) && 'sel', o.dec.has(r.id) && 'dec', o.over.has(r.id) && 'over', o.dim && 'dim', S.flash.has(r.id) && 'flash', w < 70 && 'tiny'].filter(Boolean).join(' ');
-  const tip = `${fmt(r.pickup)} ${r.party} · ${r.pax} pax · ${route} · ${rsName(r.ride)}${o.over.has(r.id) ? ' · overlaps another ride' : ''}`;
+  const cls = ['tl-b', `st-${r.ride}`, r.hold && 'hold', !isOpen(r) && 'fixed', o.sel.has(r.id) && 'sel', o.dec.has(r.id) && 'dec', o.over.has(r.id) && 'over', o.dim && 'dim', S.flash.has(r.id) && 'flash', w < 70 && 'tiny'].filter(Boolean).join(' ');
+  const tip = `${fmt(r.pickup)} ${r.party} · ${r.pax} pax · ${route} · ${r.hold ? 'On hold' : rsName(r.ride)}${o.over.has(r.id) ? ' · overlaps another ride' : ''}`;
   return `<button class="${cls}" data-tl="${r.id}" style="left:${left}px;width:${w}px;top:${lane * TL_LANE + 6}px" title="${esc(tip)}" aria-label="${esc(tip)}">
     ${w >= 34 ? `<span class="tl-t num">${fmt(r.pickup)}</span>` : ''}${w >= 70 ? `<span class="tl-p">${esc(r.party)}</span><span class="tl-r">${esc(route)}</span>` : ''}${o.over.has(r.id) && w >= 70 ? '<i class="tl-ov">Overlap</i>' : ''}</button>`;
 }
@@ -6675,7 +6820,7 @@ function renderTimeline() {
   const body = rows.map(row => {
     const { items, n } = tlLanes(row.rides);
     if (row.kind === 'drv') {
-      const sorted = items.filter(it => it.r.ride !== 'cancelled' && it.r.ride !== 'noshow').sort((a, b) => a.s.start - b.s.start);
+      const sorted = items.filter(it => !it.r.hold && it.r.ride !== 'cancelled' && it.r.ride !== 'noshow').sort((a, b) => a.s.start - b.s.start);
       for (let i = 1; i < sorted.length; i++) {
         const a = sorted[i - 1], b = sorted[i], gap = b.s.start - a.s.end;
         if (gap < 0) { over.add(a.r.id); over.add(b.r.id); }
@@ -6698,7 +6843,7 @@ function renderTimeline() {
     const blocks = items.map(it => tlBlockHTML(it, x0, ppm, { sel, dec, over, dim: q && !codeHit(it.r, q) && !`${it.r.party} ${it.r.flight} ${it.r.conf} ${PL[it.r.pu].name} ${PL[it.r.do].name}`.toLowerCase().includes(q) })).join('');
     const gapHTML = gaps.filter(g => g.row === row.key).map(g => `<span class="tl-gap" style="left:${(g.from - x0) * ppm}px;width:${Math.max(4, (g.to - g.from) * ppm)}px;top:${g.lane * TL_LANE + 6}px" title="Only ${g.gap} min to get from one job to the next">${(g.to - g.from) * ppm > 34 ? `${g.gap}′` : ''}</span>`).join('');
     const gh = gs.map(g => `<span class="tl-ghost" style="left:${(g.t - x0) * ppm}px;width:${60 * ppm - 2}px;top:${n * TL_LANE + 6}px" title="Suggested: ${esc(g.text)}">${ic('spark', 12)}<span><b class="num">${fmt(g.t)}</b> Suggested</span></span>`).join('');
-    return `<div class="tl-row ${row.kind}" data-row="${esc(row.key)}" style="height:${h}px">
+    return `<div class="tl-row ${row.kind === 'drv' ? 'own' : row.kind}" data-row="${esc(row.key)}" style="height:${h}px">
       <div class="tl-name"><b>${esc(row.name)}</b><span>${sub}</span>${state}</div>
       <div class="tl-lane" style="width:${W}px;--hour:${60 * ppm}px">${gapHTML}${blocks}${gh}</div></div>`;
   }).join('');
@@ -6826,7 +6971,7 @@ const MAP_THEMES = {
     ferry: '#5b5a70', runway: '#3e3d46', border: '#7a7983', label: '#f1f0f5', label2: '#bab9c4', street: '#a7a6b1', halo: 'rgba(24, 23, 29, 0.92)',
     route: '#3b76ff', routeCase: '#1b3d96', routeNext: '#5a6890', slow: '#f5ac2a', heavy: '#ef3e32' },
 };
-S.mp = { sel: null, win: 'soon', focus: null, drift: 0, theme: store.get('sp-map-theme') || 'auto', traffic: store.get('sp-map-traffic') !== 'off', trCard: store.get('sp-map-trcard') !== 'off' };
+S.mp = { sel: null, win: 'soon', focus: null, drift: 0, theme: store.get('sp-map-theme') || 'auto', traffic: store.get('sp-map-traffic') !== 'off', trCard: (store.get('sp-map-trcard') || (innerWidth > 860 ? 'on' : 'off')) !== 'off' };
 const MP = { map: null, tiers: 0, boot: null, routes: null, legs: {}, jams: [], markers: new Map(), theme: null, timer: null, tick: 0, cars: [], pick: { list: [], groups: [] }, geo: null };
 const mpNow = () => NOW + S.mp.drift;
 // Day and night follow the board clock (day from 06:30 to 19:30) until the dispatcher picks one.
@@ -6958,7 +7103,7 @@ function mpCars() {
   return Object.keys(DRIVERS).map(name => {
     const jobs = LIVE.filter(r => r.driver === name && !r.quote && !r.hidden && r.ride !== 'cancelled' && r.ride !== 'noshow').sort((a, b) => a.pickup - b.pickup);
     const cur = jobs.find(r => ['ontheway', 'arrived', 'customerin'].includes(r.ride)) || null;
-    const done = jobs.filter(r => r.ride === 'done').pop(), later = jobs.filter(r => r.ride === 'assigned' && r !== cur);
+    const done = jobs.filter(r => r.ride === 'done').pop(), later = jobs.filter(r => r.ride === 'assigned' && r !== cur && !r.hold);
     const c = { name, car: DRIVERS[name], state: 'free', cur, later, base: done ? done.do : 'GARAGE', brg: 0, leg: null, t: 0, eta: null, to: null };
     c.pos = mpLL(c.base);
     if (cur && cur.ride === 'customerin') {
@@ -7012,7 +7157,7 @@ function mpPlan(c) {
 // Upcoming pickups, grouped by place so the airport reads as one pin with a count.
 function mpPickups() {
   const live = isLive(), until = S.mp.win === 'soon' ? NOW + 120 : 24 * 60;
-  const list = ridesFor(viewDate()).filter(r => !r.quote && !r.hidden && (live ? r.ride === 'assigned' && r.pickup >= NOW - 15 && r.pickup <= until : r.ride !== 'cancelled')).sort((a, b) => a.pickup - b.pickup);
+  const list = ridesFor(viewDate()).filter(r => !r.quote && !r.hidden && (live ? r.ride === 'assigned' && !r.hold && r.pickup >= NOW - 15 && r.pickup <= until : r.ride !== 'cancelled')).sort((a, b) => a.pickup - b.pickup);
   const by = {};
   for (const r of list) (by[r.pu] = by[r.pu] || []).push(r);
   return { list, groups: Object.entries(by).map(([k, rs]) => ({ k, rs })) };
@@ -7488,23 +7633,49 @@ function buildThreads() {
   // A thread waits under To answer from the moment it comes in until you text back. Reading it doesn't answer it.
   return out.filter(Boolean).map(t => Object.assign(t, { ask: !!t.unread }));
 }
-const smsThreads = () => THREADS || (THREADS = buildThreads());
-const smsUnread = () => smsThreads().reduce((n, t) => n + (t.unread ? 1 : 0), 0);
+function smsThreads() {
+  if (THREADS) return THREADS;
+  THREADS = buildThreads();
+  // Texts sent with suggestions approved before a reload, and the answers to them.
+  for (const m of HMOVES.filter(m => !m.pv && m.texts)) {
+    if (m.needs) smsThreadOf(findRide(m.from), 'pax').msgs.push({ who: 'them', t: fmt(NOW), text: NEW_FLIGHT[m.from].says });
+    smsPush(m.texts);
+  }
+  return THREADS;
+}
+const smsToAnswer = () => smsThreads().reduce((n, t) => n + (t.ask ? 1 : 0), 0); // reading a text doesn't answer it, so the number stays until you do
 function smsBadge() {
   const el = $('inboxCount');
   if (!el) return;
-  const g = openMails().length, t = smsUnread();
-  el.innerHTML = `${g ? `<span class="src-n" title="${g} Gmail ${g === 1 ? 'request' : 'requests'} to answer">${gmailMark(12)}<b class="num">${g}</b></span>` : ''}${t ? `<span class="src-n" title="${t} unread SMS">${ic('sms', 12)}<b class="num">${t}</b></span>` : ''}`;
-  el.hidden = !g && !t;
+  const g = openMails().length, t = smsToAnswer();
+  // One number in the menu; what it's made of is in the tooltip, and the Inbox itself splits the two.
+  const made = [g ? `${g} Gmail ${g === 1 ? 'request' : 'requests'} to answer` : '', t ? `${t} SMS to answer` : ''].filter(Boolean).join(', ');
+  el.textContent = g + t; el.hidden = !(g + t);
+  el.parentElement.title = made ? `Inbox: ${made}` : 'Inbox: Gmail requests and SMS';
+}
+// The thread with a ride's passenger or its driver, started if there isn't one yet.
+function smsThreadOf(r, who, driver = r && r.driver) {
+  const list = smsThreads();
+  let th = null;
+  if (r && who === 'driver' && driver && DRIVERS[driver]) {
+    th = list.find(t => t.id === `d-${driver}`) || (list.push({ id: `d-${driver}`, kind: 'drv', name: driver, phone: DRV_PHONE(driver), rides: [], unread: 0, msgs: [] }), list[list.length - 1]);
+    if (!th.rides.includes(r.id)) th.rides.unshift(r.id);
+  } else if (r) th = list.find(t => t.id === `p-${r.id}`) || (list.push({ id: `p-${r.id}`, kind: 'pax', name: r.party, phone: r.phone, rides: [r.id], unread: 0, msgs: [] }), list[list.length - 1]);
+  return th;
+}
+// Texts an approved suggestion sends: { id: the ride, to: 'pax' or a driver's name, text }.
+function smsPush(texts) {
+  for (const x of texts) {
+    const r = findRide(x.id), th = r && smsThreadOf(r, x.to === 'pax' ? 'pax' : 'driver', x.to);
+    if (!th || (x.to !== 'pax' && !DRIVERS[x.to])) continue; // an affiliate hears through their own office
+    th.msgs.push({ who: 'us', t: fmt(NOW), text: x.text });
+    th.unread = 0; th.ask = false;
+  }
+  smsBadge();
 }
 // Text someone about a ride from anywhere: the right-click menu, the map, the edit window.
 function smsOpenFor(rideId, who) {
-  const r = findAny(rideId), list = smsThreads();
-  let th = null;
-  if (r && who === 'driver' && r.driver && DRIVERS[r.driver]) {
-    th = list.find(t => t.id === `d-${r.driver}`) || (list.push({ id: `d-${r.driver}`, kind: 'drv', name: r.driver, phone: DRV_PHONE(r.driver), rides: [], unread: 0, msgs: [] }), list[list.length - 1]);
-    if (!th.rides.includes(r.id)) th.rides.unshift(r.id);
-  } else if (r) th = list.find(t => t.id === `p-${r.id}`) || (list.push({ id: `p-${r.id}`, kind: 'pax', name: r.party, phone: r.phone, rides: [r.id], unread: 0, msgs: [] }), list[list.length - 1]);
+  const th = smsThreadOf(findAny(rideId), who);
   if (!th) return;
   S.sms.sel = th.id; S.sms.src = 'all'; S.sms.f = 'all'; S.sms.q = '';
   closeModal(); S.view = 'sms'; renderAll();
@@ -7531,6 +7702,7 @@ function smsQuick(th) {
   if (th.kind === 'drv') return ['Got it, thanks.', 'Call me when you can.', r ? `${firstOf(r.party)} is at the curb.` : 'Where are you now?', 'Take your time, drive safe.'];
   if (th.kind === 'grp') return ['Send the families who are ready. We’ll hold an SUV for Kelli Rae.', 'Thank you, Marta!', 'Which door are you at?'];
   if (!r) return ['Thank you!', 'Let us know if anything changes.'];
+  if (r.hold) return ['Which flight are you on now?', 'Take your time, we’ll move the car.', 'Thank you!'];
   const drv = r.driver && DRIVERS[r.driver] ? r.driver : 'your chauffeur';
   return [`${drv} is on the way.`, `${drv} is waiting at door 00 on the arrivals level.`, 'No problem, we’ll update the driver.', 'Thank you for riding with us!'];
 }
@@ -7554,7 +7726,7 @@ function inboxItemHTML(it) {
 const inboxShow = () => S.sms.f === 'drv' ? 'drv' : S.sms.src;
 function smsListHTML() {
   const items = inboxItems(), show = inboxShow();
-  const tabs = [['all', 'All'], ['gmail', 'Gmail', openMails().length], ['sms', 'SMS', smsUnread()], ['drv', 'Drivers']]
+  const tabs = [['all', 'All'], ['gmail', 'Gmail', openMails().length], ['sms', 'SMS', smsToAnswer()], ['drv', 'Drivers']]
     .map(([v, l, n]) => `<button class="${show === v ? 'on' : ''}" role="radio" aria-checked="${show === v}" data-a="inbox-show" data-v="${v}">${l}${n ? `<b class="num">${n}</b>` : ''}</button>`).join('');
   const groups = [['To answer', items.filter(it => it.hot)], ['Earlier', items.filter(it => !it.hot && !it.low)], ['Filed by the assistant', items.filter(it => it.low)]]
     .filter(([, list]) => list.length)
@@ -7606,7 +7778,7 @@ function mailConvHTML(m) {
     <div class="sms-thread em-thread">${msg}${out}${foot}</div>`;
 }
 const smsRideCard = (r, kind) => `<section class="sms-ride">
-      <div class="sms-ride-h"><span class="rs ${r.ride}">${chipInner(r.ride)}</span><span class="t3">Conf ${esc(codeOf(r))}</span></div>
+      <div class="sms-ride-h">${rsChip(r)}<span class="t3">Conf ${esc(codeOf(r))}</span></div>
       <b>${esc(r.party)}</b>
       <div class="sms-ride-t"><span class="pt num">${fmt(r.pickup)}</span><span>${esc(PL[r.pu].code ? `${PL[r.pu].code}${r.flight ? ` · ${r.flight}` : ''}` : PL[r.pu].name)} → ${esc(PL[r.do].code ? (r.dflight || PL[r.do].code) : PL[r.do].name)}</span></div>
       ${r.flight && r.fsLabel && r.fsLabel !== '—' ? `<div class="sms-fl">${fsHTML(Object.assign({}, r, { fsLabel: fsFull(r) }))}</div>` : ''}
@@ -7677,7 +7849,7 @@ function smsSend(text) {
   text = (text || '').trim();
   if (!th || !text) return;
   th.msgs.push({ who: 'us', t: fmt(NOW), text });
-  th.ask = false;
+  th.ask = false; smsBadge();
   logChange(`Texted ${th.name.split(' · ')[0]}: “${text.length > 48 ? `${text.slice(0, 47)}…` : text}”`);
   renderSms();
   $('smsText')?.focus();
@@ -7970,7 +8142,7 @@ document.addEventListener('mousemove', e => { if (!vizTip.hidden) { vizTip.style
 S.da = { driver: 'Tony', ride: null, offer: null, offerAt: 0 };
 const NEXT_STEP = { assigned: ['ontheway', 'I’m on my way'], ontheway: ['arrived', 'I’ve arrived'], arrived: ['customerin', 'Customer is in the car'], customerin: ['done', 'Drop off and finish'] };
 const daJobs = d => LIVE.filter(r => r.driver === d && !r.quote && !r.hidden && r.ride !== 'cancelled').sort((a, b) => a.pickup - b.pickup);
-const daCurrent = d => daJobs(d).find(r => ['ontheway', 'arrived', 'customerin'].includes(r.ride)) || daJobs(d).find(r => r.ride === 'assigned');
+const daCurrent = d => daJobs(d).find(r => ['ontheway', 'arrived', 'customerin'].includes(r.ride)) || daJobs(d).find(r => r.ride === 'assigned' && !r.hold);
 function daStep(r) {
   const nx = NEXT_STEP[r.ride];
   if (!nx) return;
@@ -7991,11 +8163,11 @@ function daPhoneHTML() {
   if (r) {
     const nx = NEXT_STEP[r.ride], p = PL[r.pu], o = PL[r.do], waitFrom = r.ride === 'arrived' ? r.pickup : null;
     const grace = graceOf(r), waited = waitFrom != null ? Math.max(0, NOW - waitFrom) : 0;
-    screen = `<div class="ph-top"><button class="ph-back" data-a="da-back" aria-label="Back to today">${ic('left', 18)}</button><span class="rs ${r.ride}">${chipInner(r.ride)}</span><span class="ph-conf num">${esc(codeOf(r))}</span></div>
+    screen = `<div class="ph-top"><button class="ph-back" data-a="da-back" aria-label="Back to today">${ic('left', 18)}</button>${rsChip(r)}<span class="ph-conf num">${esc(codeOf(r))}</span></div>
       <div class="ph-body">
         <div class="ph-when"><b class="num">${fmt(r.pickup)}</b><span>${esc(r.service)}</span></div>
         <div class="ph-pax"><b>${esc(r.party)}</b><span>${r.pax} ${r.pax === 1 ? 'passenger' : 'passengers'}${r.bags != null ? ` · ${r.bags} bags` : ''}${r.child ? ` · ${r.child} car seat` : ''}</span></div>
-        ${r.flight ? `<div class="ph-fl">${ic('plane', 15)}<b class="num">${esc(r.flight)}</b><span>${esc(fsFull(r))}${r.lands && r.lands !== '—' ? ` · lands ${r.lands}` : ''}</span></div>` : ''}
+        ${r.flight ? `<div class="ph-fl">${ic('plane', 15)}<b class="num">${esc(r.flight)}</b><span>${esc(fsFull(r))}${r.lands && r.lands !== '—' && !offFlight(r) ? ` · lands ${r.lands}` : ''}</span></div>` : ''}
         <div class="ph-stop"><span>Pickup</span><b>${esc(p.code ? p.name.replace(' International Airport', ' Airport') : p.name)}</b><small>${esc(p.code ? 'Arrivals, door 00' : p.addr)}</small><button class="ph-nav" data-a="da-nav">${ic('route', 14)}Navigate</button></div>
         <div class="ph-stop"><span>Drop-off</span><b>${esc(o.code ? `${o.code} · ${r.dflight || 'Departures'}` : o.name)}</b><small>${esc(o.addr)}</small></div>
         ${r.sign ? `<div class="ph-sign"><span>Sign</span><b>${esc(r.sign)}</b></div>` : ''}
@@ -8003,14 +8175,14 @@ function daPhoneHTML() {
         ${waitFrom != null ? `<div class="ph-wait"><b class="num">${waited} min</b><span>waiting · ${waited < grace ? `${grace - waited} free min left` : `${waited - grace} min billable`}</span></div>` : ''}
         <div class="ph-contact"><button data-a="da-call">${ic('phone', 16)}Call</button><button data-a="da-text" data-v="${r.id}">${ic('sms', 16)}Text</button></div>
       </div>
-      <div class="ph-foot">${nx ? `<button class="ph-cta" data-a="da-step" data-v="${r.id}">${nx[1]}</button>` : '<p class="ph-done">Ride finished. Nice work.</p>'}</div>`;
+      <div class="ph-foot">${r.hold ? '<p class="ph-done">On hold. We’ll text you the new time.</p>' : nx ? `<button class="ph-cta" data-a="da-step" data-v="${r.id}">${nx[1]}</button>` : '<p class="ph-done">Ride finished. Nice work.</p>'}</div>`;
   } else {
     const cur = daCurrent(d), left = jobs.filter(j => isOpen(j));
     screen = `<div class="ph-top home"><div><span>${dayLabel(TODAY)}</span><b>Hi, ${esc(d)}</b></div><span class="ph-on">${ic('checkc', 13)}Online</span></div>
       <div class="ph-body">
         ${cur ? `<button class="ph-now" data-a="da-open" data-v="${cur.id}"><span class="ph-k">${cur.ride === 'assigned' ? 'Next' : 'Now'}</span><b class="num">${fmt(cur.pickup)}</b><span class="ph-np">${esc(cur.party)}</span><span>${esc(PL[cur.pu].code ? `${PL[cur.pu].code} · ${cur.flight}` : PL[cur.pu].name)} → ${esc(PL[cur.do].code || PL[cur.do].name)}</span><span class="rs ${cur.ride}">${chipInner(cur.ride)}</span></button>` : '<p class="ph-empty">No more jobs today.</p>'}
         <h4>Today · ${left.length} left of ${jobs.length}</h4>
-        ${jobs.map(j => `<button class="ph-job ${isOpen(j) ? '' : 'past'}" data-a="da-open" data-v="${j.id}"><b class="num">${fmt(j.pickup)}</b><span><b>${esc(j.party)}</b><small>${esc(PL[j.pu].code || PL[j.pu].name)} → ${esc(PL[j.do].code || PL[j.do].name)}</small></span>${ic('right', 14)}</button>`).join('')}
+        ${jobs.map(j => `<button class="ph-job ${isOpen(j) ? '' : 'past'}" data-a="da-open" data-v="${j.id}"><b class="num">${fmt(j.pickup)}</b><span><b>${esc(j.party)}</b><small>${j.hold ? 'On hold · ' : ''}${esc(PL[j.pu].code || PL[j.pu].name)} → ${esc(PL[j.do].code || PL[j.do].name)}</small></span>${ic('right', 14)}</button>`).join('')}
       </div>`;
   }
   const offerHTML = offer ? `<div class="ph-offer" role="alertdialog" aria-label="New job offer"><div class="ph-oc">
@@ -8906,10 +9078,10 @@ const TOUR_STEPS = [
     title: () => 'You’re the dispatcher',
     body: () => `It’s ${fmt(NOW)} on a real Seattle day with ${dayCount(TODAY)} rides. Flights are landing late, and a shared van just broke.`,
     holes: () => [hdr], anchor: () => $('clock') },
-  { view: 'grid', side: 'bottom',
+  { view: 'grid', side: 'bottom', rides: true,
     enter() { tablewrap.scrollTop = 0; },
     title: () => 'One row is one ride',
-    body: () => { const m = /^(\d+)([A-Z])$/.exec(tourFam()?.textContent.trim() || ''); return `${m ? `${m[0]} is a family: group ${m[1]}, family ${m[2]}.` : 'Codes like 3C are families: group 3, family C.'} The driver chip is green on time, amber late, red past the limit.`; },
+    body: () => { const m = /^(\d+)([A-Z])$/.exec(tourFam()?.textContent.trim() || ''); return `${m ? `${m[0]} is a family: group ${m[1]}, family ${m[2]}.` : 'Codes like 3C are families: group 3, family C.'} Driver status is green on time, amber late, purple past the limit.`; },
     holes: () => [trUnion(tourRows().map(trRect)) || tablewrap], anchor: () => tourFam() || tourRows()[0] },
   // The tour clicks the card itself, so the families fly on the grid. Approving stays the dispatcher's call.
   { view: 'grid', side: 'bottom',
@@ -9012,7 +9184,9 @@ function tourGo(i) {
     c.querySelector('#tourLive').textContent = `Step ${i + 1} of ${n}. ${title}. ${body}`;
     c.classList.remove('fresh'); void c.offsetWidth; c.classList.add('fresh');
   };
-  if (S.view === st.view || first) { if (S.view !== st.view) tourView(st.view); st.enter?.(t); say(); }
+  // On a phone the rides are far below the assistant, so the page goes to what the step talks about.
+  const bring = () => { if (innerWidth <= 860) scrollTo({ top: st.rides ? tablewrap.getBoundingClientRect().top + scrollY - 96 : 0, behavior: onbStill() ? 'auto' : 'smooth' }); };
+  if (S.view === st.view || first) { if (S.view !== st.view) tourView(st.view); st.enter?.(t); bring(); say(); }
   else {
     // A new page: the spotlight goes to its tab in the top menu, the tour presses it, and the page comes in from that
     // side, so it reads as "we went from the Grid to the Map".
@@ -9020,7 +9194,7 @@ function tourGo(i) {
     t.nav = tab; placePill(tab); say();
     t.later(onbStill() ? 500 : 800, () => {
       tab?.classList.add('tour-press');
-      t.later(200, () => { tab?.classList.remove('tour-press'); t.nav = null; tourView(st.view); st.enter?.(t); say(); });
+      t.later(200, () => { tab?.classList.remove('tour-press'); t.nav = null; tourView(st.view); st.enter?.(t); bring(); say(); });
     });
   }
   const dots = c.querySelector('.tour-dots');
